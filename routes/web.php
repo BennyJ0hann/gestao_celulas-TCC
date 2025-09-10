@@ -4,6 +4,12 @@ use App\Livewire\Settings\Appearance;
 use App\Livewire\Settings\Password;
 use App\Livewire\Settings\Profile;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\CelulaController;
+use App\Http\Controllers\MembroCelulaController;
+use App\Http\Controllers\ReuniaoController;
+use App\Livewire\Celulas;
+use App\Livewire\Membros;
+use App\Livewire\Reunioes;
 
 Route::get('/', function () {
     return view('welcome');
@@ -15,6 +21,13 @@ Route::view('dashboard', 'dashboard')
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
+
+    Route::get('/celulas', Celulas::class)->name('celulas.index');
+    Route::get('/reunioes', Reunioes::class)->name('reunioes.index');
+    Route::get('/membros', Membros::class)->name('membros.index');
+    Route::get('/avisos', function() { return view('avisos'); })->name('avisos.index');
+    Route::get('/conteudos', function() { return view('conteudos'); })->name('conteudos.index');
+    Route::get('/campanhas', function() { return view('campanhas'); })->name('campanhas.index');
 
     Route::get('settings/profile', Profile::class)->name('settings.profile');
     Route::get('settings/password', Password::class)->name('settings.password');

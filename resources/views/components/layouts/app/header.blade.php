@@ -15,6 +15,18 @@
                 <flux:navbar.item icon="layout-grid" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                     {{ __('Dashboard') }}
                 </flux:navbar.item>
+
+                <flux:navbar.item icon="users" :href="route('celulas.index')" :current="request()->routeIs('celulas.')" wire:navigate>
+                    {{ __('Células') }}
+                </flux:navbar.item>
+
+                <flux:navbar.item icon="calendar" :href="route('reunioes.index')" :current="request()->routeIs('reunioes.*')" wire:navigate>
+                    {{ __('Reuniões') }}
+                </flux:navbar.item>
+
+                <flux:navbar.item icon="user-circle" :href="route('membros.index')" :current="request()->routeIs('membros.*')" wire:navigate>
+                    {{ __('Membros') }}
+                </flux:navbar.item>
             </flux:navbar>
 
             <flux:spacer />
@@ -89,7 +101,7 @@
         </flux:header>
 
         <!-- Mobile Menu -->
-        <flux:sidebar stashable sticky class="lg:hidden border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
+        <flux:sidebar stashable sticky class="lg:block border-e border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.toggle class="lg:hidden" icon="x-mark" />
 
             <a href="{{ route('dashboard') }}" class="ms-1 flex items-center space-x-2 rtl:space-x-reverse" wire:navigate>
@@ -100,6 +112,18 @@
                 <flux:navlist.group :heading="__('Platform')">
                     <flux:navlist.item icon="layout-grid" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
                       {{ __('Dashboard') }}
+                    </flux:navlist.item>
+
+                    <flux:navlist.item icon="users" :href="route('celulas.index')" :current="request()->routeIs('celulas.*')" wire:navigate>
+                        {{ __('Células') }}
+                    </flux:navlist.item>
+
+                    <flux:navlist.item icon="calendar" :href="route('reunioes.index')" :current="request()->routeIs('reunioes.*')" wire:navigate>
+                        {{ __('Reuniões') }}
+                    </flux:navlist.item>
+
+                    <flux:navlist.item icon="user-circle" :href="route('membros.index')" :current="request()->routeIs('membros.*')" wire:navigate>
+                        {{ __('Membros') }}
                     </flux:navlist.item>
                 </flux:navlist.group>
             </flux:navlist>
