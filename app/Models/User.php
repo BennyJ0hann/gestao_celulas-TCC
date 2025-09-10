@@ -58,4 +58,16 @@ class User extends Authenticatable
             ->map(fn ($word) => Str::substr($word, 0, 1))
             ->implode('');
     }
+
+    public function celulas()
+    {
+        return $this->belongsToMany(Celula::class, 'membro_celula', 'usuario_id', 'celula_id')
+            ->withPivot(['data_entrada', 'status_participacao']);
+    }
+
+    public function reunioes()
+    {
+        return $this->belongsToMany(Reuniao::class, 'presencas', 'usuario_id', 'reuniao_id')
+            ->withPivot(['presente', 'observacoes']);
+    }
 }
