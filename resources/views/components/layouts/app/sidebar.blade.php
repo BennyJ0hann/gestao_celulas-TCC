@@ -150,7 +150,23 @@
                 <!-- Header -->
                 <header class="bg-white shadow-lg border-b border-gray-200 px-6 py-4">
                     <div class="flex items-center justify-between">
-                        <h1 class="text-3xl font-bold text-gradient">{{ $title ?? 'Dashboard' }}</h1>
+                        <h1 class="text-3xl font-bold text-gradient">
+                            @if(request()->routeIs('celulas.index'))
+                                Células
+                            @elseif(request()->routeIs('membros.index'))
+                                Membros
+                            @elseif(request()->routeIs('reunioes.index'))
+                                Reuniões
+                            @elseif(request()->routeIs('avisos.index'))
+                                Avisos
+                            @elseif(request()->routeIs('conteudos.index'))
+                                Temas de Estudo
+                            @elseif(request()->routeIs('campanhas.index'))
+                                Campanhas
+                            @else
+                                {{ $title ?? 'Dashboard' }}
+                            @endif
+                        </h1>
                         <div class="flex items-center space-x-4">
                             <flux:dropdown position="bottom" align="end">
                                 <button class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors">
