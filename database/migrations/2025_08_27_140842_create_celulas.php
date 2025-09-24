@@ -20,6 +20,7 @@ return new class extends Migration
             $table->time('horario');
             $table->string('localizacao');
             $table->enum('status', ['ativa', 'inativa']);
+            $table->timestamps();
         });
     }
 

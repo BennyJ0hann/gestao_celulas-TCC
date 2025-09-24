@@ -37,6 +37,7 @@ class Celulas extends Component
         Celula::create([
             'nome' => $this->nome,
             'descricao' => $this->descricao,
+            'id_usuario' => auth()->id(), // Líder da célula é o usuário logado
             'dia_semana' => $this->dia_semana,
             'horario' => $this->horario,
             'localizacao' => $this->localizacao,
@@ -44,6 +45,7 @@ class Celulas extends Component
         ]);
 
         $this->reset(['nome','descricao','dia_semana','horario','localizacao','status']);
+        session()->flash('message', 'Célula criada com sucesso!');
     }
 
     public function editar($id)
@@ -74,10 +76,17 @@ class Celulas extends Component
         ]);
 
         $this->reset(['nome','descricao','dia_semana','horario','localizacao','status','isEditing','celula_id']);
+        session()->flash('message', 'Célula atualizada com sucesso!');
     }
 
     public function deletar($id)
     {
         Celula::findOrFail($id)->delete();
+        session()->flash('message', 'Célula removida com sucesso!');
+    }
+
+    public function cancelar()
+    {
+        $this->reset(['nome','descricao','dia_semana','horario','localizacao','status','isEditing','celula_id']);
     }
 }
