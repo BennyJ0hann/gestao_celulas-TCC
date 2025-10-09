@@ -1,4 +1,15 @@
 <div>
+    <div class="bg-white rounded-2xl card-shadow-lg border border-gray-200 p-8 mb-8 hover:shadow-xl transition-all duration-300">
+        <div class="flex items-center mb-6">
+            <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg mr-4">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <h3 class="text-2xl font-bold text-gradient" style="color: #111827 !important;">Calendário</h3>
+        </div>
+        <div id="calendar"></div>
+    </div>
     <!-- Filtros -->
     <div class="bg-white rounded-2xl card-shadow-lg border border-gray-200 p-8 mb-8 hover:shadow-xl transition-all duration-300">
         <div class="flex items-center mb-6">
@@ -30,7 +41,8 @@
         </div>
     </div>
 
-    <!-- Formulário de Nova Reunião -->
+    <!-- Formulário de Nova Reunião (apenas para líderes) -->
+    @if(auth()->user()->isLider())
     <div class="bg-white rounded-2xl card-shadow-lg border border-gray-200 p-8 mb-8 hover:shadow-xl transition-all duration-300">
         <div class="flex items-center mb-6">
             <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg mr-4">
@@ -71,6 +83,7 @@
             </div>
         </form>
     </div>
+    @endif
 
     <!-- Lista de Reuniões -->
     <div class="bg-white rounded-2xl card-shadow-lg border border-gray-200 overflow-hidden hover:shadow-xl transition-all duration-300">
@@ -116,6 +129,7 @@
                                 <span class="text-sm text-gray-600" style="color: #4b5563 !important;">{{ Str::limit($reuniao->anotacoes, 50) }}</span>
                             </td>
                             <td class="px-8 py-6 whitespace-nowrap text-sm font-medium">
+                                @if(auth()->user()->isLider())
                                 <div class="flex space-x-3">
                                     <button wire:click="editar({{ $reuniao->id }})" class="px-3 py-1 rounded-lg transition-all duration-200" style="color: #d97706 !important; background-color: #fef3c7 !important; border: 1px solid #fcd34d;">
                                         Editar
@@ -127,6 +141,9 @@
                                         Excluir
                                     </button>
                                 </div>
+                                @else
+                                <span class="text-sm text-gray-500">Apenas visualização</span>
+                                @endif
                             </td>
                         </tr>
                     @endforeach
@@ -181,3 +198,40 @@
         </div>
     @endif
 </div>
+
+@push('scripts')
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.15/index.global.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const calendarEl = document.getElementById('calendar');
+    if (!calendarEl) return;
+    const calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'dayGridMonth',
+        height: 'auto',
+        headerToolbar: {
+            left: 'prev,next today',
+            center: 'title',
+            right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek'
+        },
+        events: async function(fetchInfo, successCallback, failureCallback) {
+            try {
+                const res = await fetch('/api/reunioes/events/all', { credentials: 'same-origin' });
+                const json = await res.json();
+                successCallback(json.data || []);
+            } catch (e) {
+                failureCallback(e);
+            }
+        },
+        eventClick: function(info) {
+            // Open edit/presence modal via Livewire by emitting method with id
+            if (window.Livewire) {
+                const id = info.event.id;
+                window.Livewire.find(document.querySelector('[wire\\:id]')?.getAttribute('wire:id'))?.call('editar', id);
+            }
+        }
+    });
+    calendar.render();
+});
+</script>
+@endpush

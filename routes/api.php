@@ -1,7 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\CelulaController;
-use App\Http\Controllers\Api\MembroController;
+// use App\Http\Controllers\Api\MembroController; // Controller não implementado ainda
 use App\Http\Controllers\Api\ReuniaoController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -33,15 +33,15 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{id}', [CelulaController::class, 'destroy'])->name('destroy');
     });
 
-    // Rotas de Membros
-    Route::prefix('membros')->name('membros.')->group(function () {
-        Route::get('/', [MembroController::class, 'index'])->name('index');
-        Route::post('/', [MembroController::class, 'store'])->name('store');
-        Route::get('/{id}', [MembroController::class, 'show'])->name('show');
-        Route::put('/{id}', [MembroController::class, 'update'])->name('update');
-        Route::delete('/{id}', [MembroController::class, 'destroy'])->name('destroy');
-        Route::get('/{id}/estatisticas', [MembroController::class, 'estatisticas'])->name('estatisticas');
-    });
+    // Rotas de Membros (desabilitadas até implementação do controller)
+    // Route::prefix('membros')->name('membros.')->group(function () {
+    //     Route::get('/', [MembroController::class, 'index'])->name('index');
+    //     Route::post('/', [MembroController::class, 'store'])->name('store');
+    //     Route::get('/{id}', [MembroController::class, 'show'])->name('show');
+    //     Route::put('/{id}', [MembroController::class, 'update'])->name('update');
+    //     Route::delete('/{id}', [MembroController::class, 'destroy'])->name('destroy');
+    //     Route::get('/{id}/estatisticas', [MembroController::class, 'estatisticas'])->name('estatisticas');
+    // });
 
     // Rotas de Reuniões
     Route::prefix('reunioes')->name('reunioes.')->group(function () {
@@ -51,6 +51,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{id}', [ReuniaoController::class, 'update'])->name('update');
         Route::delete('/{id}', [ReuniaoController::class, 'destroy'])->name('destroy');
         Route::post('/{id}/presencas', [ReuniaoController::class, 'registrarPresencas'])->name('presencas');
+        Route::get('/events/all', [ReuniaoController::class, 'events'])->name('events');
     });
 
 });

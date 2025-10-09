@@ -12,7 +12,8 @@
         </div>
     @endif
 
-    <!-- Formulário de Nova Célula -->
+    <!-- Formulário de Nova Célula (apenas para líderes) -->
+    @if(auth()->user()->isLider())
     <div class="bg-white rounded-2xl card-shadow-lg border border-gray-200 p-8 mb-8 hover:shadow-xl transition-all duration-300">
         <div class="flex items-center mb-6">
             <div class="w-12 h-12 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg mr-4">
@@ -76,6 +77,7 @@
             </div>
         </form>
     </div>
+    @endif
 
     <!-- Lista de Células -->
     <div class="bg-white rounded-2xl card-shadow-lg border border-gray-200 overflow-hidden hover:shadow-xl transition-all duration-300">
@@ -127,6 +129,7 @@
                                 </span>
                             </td>
                             <td class="px-8 py-6 whitespace-nowrap text-sm font-medium">
+                                @if(auth()->user()->isLider())
                                 <div class="flex space-x-3">
                                     <button wire:click="editar({{ $celula->id }})" class="px-3 py-1 rounded-lg transition-all duration-200" style="color: #d97706 !important; background-color: #fef3c7 !important; border: 1px solid #fcd34d;">
                                         Editar
@@ -135,6 +138,9 @@
                                         Excluir
                                     </button>
                                 </div>
+                                @else
+                                <span class="text-sm text-gray-500">Apenas visualização</span>
+                                @endif
                             </td>
                         </tr>
                     @endforeach

@@ -17,6 +17,7 @@ return new class extends Migration
             $table->date('data_reuniao');
             $table->string('tema')->nullable();
             $table->text('anotacoes')->nullable();
+            $table->timestamps();
         });
     }
 

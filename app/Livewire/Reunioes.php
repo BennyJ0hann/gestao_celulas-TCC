@@ -37,21 +37,59 @@ class Reunioes extends Component
 
     public function render()
     {
-        $query = Reuniao::with('celula')
-            ->when($this->filtroCelulaId, fn($q) => $q->where('celula_id', $this->filtroCelulaId))
-            ->when($this->filtroDataInicio, fn($q) => $q->whereDate('data_reuniao', '>=', $this->filtroDataInicio))
-            ->when($this->filtroDataFim, fn($q) => $q->whereDate('data_reuniao', '<=', $this->filtroDataFim))
-            ->orderByDesc('data_reuniao');
+        $user = auth()->user();
+        
+        if ($user->isLider()) {
+            // Líder vê reuniões de suas células
+            $query = Reuniao::with('celula')
+                ->whereHas('celula', function($q) use ($user) {
+                    $q->where('id_usuario', $user->id);
+                })
+                ->when($this->filtroCelulaId, fn($q) => $q->where('celula_id', $this->filtroCelulaId))
+                ->when($this->filtroDataInicio, fn($q) => $q->whereDate('data_reuniao', '>=', $this->filtroDataInicio))
+                ->when($this->filtroDataFim, fn($q) => $q->whereDate('data_reuniao', '<=', $this->filtroDataFim))
+                ->orderByDesc('data_reuniao');
+                
+            $celulas = Celula::where('id_usuario', $user->id)->get();
+        } else {
+            // Participante vê reuniões da célula da qual faz parte
+            $minhaCelula = $user->minhaCelula();
+            if ($minhaCelula) {
+                $query = Reuniao::with('celula')
+                    ->where('celula_id', $minhaCelula->id)
+                    ->when($this->filtroDataInicio, fn($q) => $q->whereDate('data_reuniao', '>=', $this->filtroDataInicio))
+                    ->when($this->filtroDataFim, fn($q) => $q->whereDate('data_reuniao', '<=', $this->filtroDataFim))
+                    ->orderByDesc('data_reuniao');
+                    
+                $celulas = collect([$minhaCelula]);
+            } else {
+                $query = Reuniao::whereRaw('1 = 0'); // Query vazia
+                $celulas = collect();
+            }
+        }
 
         return view('livewire.reunioes', [
             'reunioes' => $query->paginate(10),
-            'celulas' => Celula::all(),
+            'celulas' => $celulas,
         ]);
     }
 
     public function salvar()
     {
         $this->validate();
+
+        // Verificar se o usuário é líder
+        if (!auth()->user()->isLider()) {
+            session()->flash('error', 'Apenas líderes podem criar reuniões.');
+            return;
+        }
+
+        // Verificar se a célula pertence ao líder
+        $celula = Celula::findOrFail($this->celula_id);
+        if ($celula->id_usuario !== auth()->id()) {
+            session()->flash('error', 'Você não tem permissão para criar reuniões nesta célula.');
+            return;
+        }
 
         Reuniao::create([
             'celula_id' => $this->celula_id,
@@ -61,11 +99,19 @@ class Reunioes extends Component
         ]);
 
         $this->reset(['celula_id','data_reuniao','tema','anotacoes']);
+        session()->flash('message', 'Reunião criada com sucesso!');
     }
 
     public function editar($id)
     {
         $reuniao = Reuniao::findOrFail($id);
+        
+        // Verificar se o usuário pode editar esta reunião
+        if (!auth()->user()->isLider() || $reuniao->celula->id_usuario !== auth()->id()) {
+            session()->flash('error', 'Você não tem permissão para editar esta reunião.');
+            return;
+        }
+
         $this->reuniao_id = $reuniao->id;
         $this->celula_id = $reuniao->celula_id;
         $this->data_reuniao = $reuniao->data_reuniao;
@@ -79,6 +125,13 @@ class Reunioes extends Component
         $this->validate();
 
         $reuniao = Reuniao::findOrFail($this->reuniao_id);
+        
+        // Verificar se o usuário pode editar esta reunião
+        if (!auth()->user()->isLider() || $reuniao->celula->id_usuario !== auth()->id()) {
+            session()->flash('error', 'Você não tem permissão para editar esta reunião.');
+            return;
+        }
+
         $reuniao->update([
             'celula_id' => $this->celula_id,
             'data_reuniao' => $this->data_reuniao,
@@ -87,16 +140,32 @@ class Reunioes extends Component
         ]);
 
         $this->reset(['celula_id','data_reuniao','tema','anotacoes','isEditing','reuniao_id']);
+        session()->flash('message', 'Reunião atualizada com sucesso!');
     }
 
     public function deletar($id)
     {
-        Reuniao::findOrFail($id)->delete();
+        $reuniao = Reuniao::findOrFail($id);
+        
+        // Verificar se o usuário pode deletar esta reunião
+        if (!auth()->user()->isLider() || $reuniao->celula->id_usuario !== auth()->id()) {
+            session()->flash('error', 'Você não tem permissão para deletar esta reunião.');
+            return;
+        }
+
+        $reuniao->delete();
+        session()->flash('message', 'Reunião removida com sucesso!');
     }
 
     public function presencas($reuniaoId)
     {
         $reuniao = Reuniao::with('celula')->findOrFail($reuniaoId);
+        
+        // Verificar se o usuário pode registrar presenças nesta reunião
+        if (!auth()->user()->isLider() || $reuniao->celula->id_usuario !== auth()->id()) {
+            session()->flash('error', 'Você não tem permissão para registrar presenças nesta reunião.');
+            return;
+        }
 
         // Carrega membros ativos da célula
         $membrosAtivos = MembroCelula::where('celula_id', $reuniao->celula_id)
