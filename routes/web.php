@@ -22,12 +22,17 @@ Route::view('dashboard', 'dashboard')
 Route::middleware(['auth'])->group(function () {
     Route::redirect('settings', 'settings/profile');
 
+    // Rotas para ambos os tipos de usuário
     Route::get('/celulas', Celulas::class)->name('celulas.index');
     Route::get('/reunioes', Reunioes::class)->name('reunioes.index');
-    Route::get('/membros', Membros::class)->name('membros.index');
     Route::get('/avisos', function() { return view('avisos'); })->name('avisos.index');
     Route::get('/conteudos', function() { return view('conteudos'); })->name('conteudos.index');
     Route::get('/campanhas', function() { return view('campanhas'); })->name('campanhas.index');
+
+    // Rotas apenas para líderes
+    Route::middleware(['role:lider'])->group(function () {
+        Route::get('/membros', Membros::class)->name('membros.index');
+    });
 
     Route::get('settings/profile', Profile::class)->name('settings.profile');
     Route::get('settings/password', Password::class)->name('settings.password');

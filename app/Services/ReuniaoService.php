@@ -178,7 +178,7 @@ class ReuniaoService
                 if ($presente) {
                     $this->presenca->create([
                         'reuniao_id' => $reuniaoId,
-                        'user_id' => $userId,
+                        'usuario_id' => $userId,
                         'presente' => true,
                     ]);
                 }

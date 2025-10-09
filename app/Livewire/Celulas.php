@@ -25,14 +25,30 @@ class Celulas extends Component
 
     public function render()
     {
+        $user = auth()->user();
+        
+        if ($user->isLider()) {
+            // Líder vê apenas suas próprias células
+            $celulas = Celula::where('id_usuario', $user->id)->paginate(10);
+        } else {
+            // Participante vê apenas a célula da qual faz parte
+            $celulas = $user->celulas()->paginate(10);
+        }
+
         return view('livewire.celulas', [
-            'celulas' => Celula::paginate(10),
+            'celulas' => $celulas,
         ]);
     }
 
     public function salvar()
     {
         $this->validate();
+
+        // Verificar se o usuário é líder
+        if (!auth()->user()->isLider()) {
+            session()->flash('error', 'Apenas líderes podem criar células.');
+            return;
+        }
 
         Celula::create([
             'nome' => $this->nome,
@@ -51,6 +67,13 @@ class Celulas extends Component
     public function editar($id)
     {
         $celula = Celula::findOrFail($id);
+        
+        // Verificar se o usuário pode editar esta célula
+        if (!auth()->user()->isLider() || $celula->id_usuario !== auth()->id()) {
+            session()->flash('error', 'Você não tem permissão para editar esta célula.');
+            return;
+        }
+
         $this->celula_id = $celula->id;
         $this->nome = $celula->nome;
         $this->descricao = $celula->descricao;
@@ -66,6 +89,13 @@ class Celulas extends Component
         $this->validate();
 
         $celula = Celula::findOrFail($this->celula_id);
+        
+        // Verificar se o usuário pode editar esta célula
+        if (!auth()->user()->isLider() || $celula->id_usuario !== auth()->id()) {
+            session()->flash('error', 'Você não tem permissão para editar esta célula.');
+            return;
+        }
+
         $celula->update([
             'nome' => $this->nome,
             'descricao' => $this->descricao,
@@ -81,7 +111,15 @@ class Celulas extends Component
 
     public function deletar($id)
     {
-        Celula::findOrFail($id)->delete();
+        $celula = Celula::findOrFail($id);
+        
+        // Verificar se o usuário pode deletar esta célula
+        if (!auth()->user()->isLider() || $celula->id_usuario !== auth()->id()) {
+            session()->flash('error', 'Você não tem permissão para deletar esta célula.');
+            return;
+        }
+
+        $celula->delete();
         session()->flash('message', 'Célula removida com sucesso!');
     }
 
