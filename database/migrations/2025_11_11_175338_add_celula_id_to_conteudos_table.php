@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('reunioes', function (Blueprint $table) {
-            $table->timestamps();
+        Schema::table('conteudos', function (Blueprint $table) {
+            $table->foreignId('celula_id')->nullable()->after('autor_id')->constrained('celulas')->nullOnDelete();
         });
     }
 
@@ -21,8 +21,9 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('reunioes', function (Blueprint $table) {
-            $table->dropTimestamps();
+        Schema::table('conteudos', function (Blueprint $table) {
+            $table->dropForeign(['celula_id']);
+            $table->dropColumn('celula_id');
         });
     }
 };

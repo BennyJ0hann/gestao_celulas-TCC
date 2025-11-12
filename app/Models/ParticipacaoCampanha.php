@@ -9,6 +9,11 @@ class ParticipacaoCampanha extends Model
     protected $table = 'participacao_campanha';
     
     public $timestamps = false;
+    
+    public $incrementing = false;
+    
+    // Chave primária composta - não usar update() diretamente no modelo
+    protected $primaryKey = ['usuario_id', 'campanha_id'];
 
     protected $fillable = [
         'usuario_id',
@@ -18,6 +23,7 @@ class ParticipacaoCampanha extends Model
         'valor_doado',
         'quantidade',
         'observacoes',
+        'status',
     ];
 
     protected $casts = [

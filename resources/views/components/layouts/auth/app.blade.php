@@ -3,11 +3,11 @@
     <head>
         @include('partials.head')
         <style>
-            .gradient-green {
-                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            .gradient-blue {
+                background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
             }
-            .gradient-green-hover:hover {
-                background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            .gradient-blue-hover:hover {
+                background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
             }
             .card-shadow {
                 box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -16,7 +16,7 @@
                 box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
             }
             .text-gradient {
-                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
                 -webkit-background-clip: text;
                 -webkit-text-fill-color: transparent;
                 background-clip: text;
@@ -30,8 +30,8 @@
             }
             
             /* Garantir que textos em fundos coloridos sejam escuros */
-            .from-green-500 .text-gray-900,
             .from-blue-500 .text-gray-900,
+            .from-blue-600 .text-gray-900,
             .from-purple-500 .text-gray-900,
             .from-orange-500 .text-gray-900 {
                 color: #111827 !important;
@@ -64,7 +64,7 @@
     <body class="min-h-screen bg-white">
         <div class="flex h-screen">
             <!-- Sidebar Esquerda - Branding -->
-            <div class="w-1/2 gradient-green text-white flex flex-col justify-center items-center relative overflow-hidden">
+            <div class="w-1/2 gradient-blue text-white flex flex-col justify-center items-center relative overflow-hidden">
                 <!-- Decoração de fundo -->
                 <div class="absolute inset-0 opacity-10">
                     <div class="absolute top-20 left-20 w-32 h-32 bg-white rounded-full"></div>
@@ -80,10 +80,10 @@
                         </svg>
                     </div>
                     <h1 class="text-4xl font-bold text-white mb-4">MULTIPLY</h1>
-                    <p class="text-xl text-green-100 leading-relaxed">
+                    <p class="text-xl text-blue-100 leading-relaxed">
                         Sistema de Gestão de Células
                     </p>
-                    <p class="text-lg text-green-200 mt-6 leading-relaxed">
+                    <p class="text-lg text-blue-200 mt-6 leading-relaxed">
                         Gerencie suas células, membros e reuniões de forma eficiente e organizada.
                     </p>
                 </div>
@@ -95,7 +95,7 @@
                     <!-- Card do Formulário -->
                     <div class="bg-white rounded-2xl card-shadow-lg border border-gray-200 overflow-hidden">
                         <!-- Header do Card -->
-                        <div class="bg-gradient-to-r from-green-500 to-green-600 px-8 py-6">
+                        <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-8 py-6">
                             <div class="text-center">
                                 <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ $title ?? 'Acesso ao Sistema' }}</h2>
                                 <p class="text-gray-700">Entre com suas credenciais para continuar</p>

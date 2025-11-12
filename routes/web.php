@@ -10,12 +10,17 @@ use App\Http\Controllers\ReuniaoController;
 use App\Livewire\Celulas;
 use App\Livewire\Membros;
 use App\Livewire\Reunioes;
+use App\Livewire\Avisos;
+use App\Livewire\Campanhas;
+use App\Livewire\Conteudos;
+use App\Livewire\Dashboard;
+use App\Livewire\RelatoriosPresenca;
 
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
-Route::view('dashboard', 'dashboard')
+Route::get('dashboard', Dashboard::class)
     ->middleware(['auth', 'verified'])
     ->name('dashboard');
 
@@ -25,14 +30,13 @@ Route::middleware(['auth'])->group(function () {
     // Rotas para ambos os tipos de usuário
     Route::get('/celulas', Celulas::class)->name('celulas.index');
     Route::get('/reunioes', Reunioes::class)->name('reunioes.index');
-    Route::get('/avisos', function() { return view('avisos'); })->name('avisos.index');
-    Route::get('/conteudos', function() { return view('conteudos'); })->name('conteudos.index');
-    Route::get('/campanhas', function() { return view('campanhas'); })->name('campanhas.index');
+    Route::get('/avisos', Avisos::class)->name('avisos.index');
+    Route::get('/conteudos', Conteudos::class)->name('conteudos.index');
+    Route::get('/campanhas', Campanhas::class)->name('campanhas.index');
+    Route::get('/relatorios/presenca', RelatoriosPresenca::class)->name('relatorios.presenca');
 
-    // Rotas apenas para líderes
-    Route::middleware(['role:lider'])->group(function () {
-        Route::get('/membros', Membros::class)->name('membros.index');
-    });
+    // Rotas para líderes (verificação feita no componente)
+    Route::get('/membros', Membros::class)->name('membros.index');
 
     Route::get('settings/profile', Profile::class)->name('settings.profile');
     Route::get('settings/password', Password::class)->name('settings.password');

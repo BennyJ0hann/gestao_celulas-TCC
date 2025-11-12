@@ -42,4 +42,25 @@ class Celula extends Model
         return $this->belongsToMany(User::class, 'membro_celula', 'celula_id', 'usuario_id')
             ->withPivot(['data_entrada', 'status_participacao']);
     }
+
+    public function solicitacoes()
+    {
+        return $this->hasMany(SolicitacaoEntradaCelula::class, 'celula_id');
+    }
+
+    public function solicitacoesPendentes()
+    {
+        return $this->hasMany(SolicitacaoEntradaCelula::class, 'celula_id')->where('status', 'pendente');
+    }
+
+    public function presencas()
+    {
+        return $this->hasMany(PresencaCelula::class, 'celula_id');
+    }
+
+    public function presencasPorData($data)
+    {
+        return $this->hasMany(PresencaCelula::class, 'celula_id')
+            ->whereDate('data_presenca', $data);
+    }
 }

@@ -23,6 +23,8 @@ class User extends Authenticatable
         'email',
         'password',
         'tipo_usuario',
+        'telefone',
+        'status',
     ];
 
     /**
@@ -85,23 +87,23 @@ class User extends Authenticatable
      */
     public function isLider(): bool
     {
-        return $this->tipo_usuario === 'lider';
+        return $this->tipo_usuario === 'Lider';
     }
 
     /**
-     * Verifica se o usuário é participante
+     * Verifica se o usuário é membro
      */
-    public function isParticipante(): bool
+    public function isMembro(): bool
     {
-        return $this->tipo_usuario === 'participante';
+        return $this->tipo_usuario === 'Membro';
     }
 
     /**
-     * Retorna a célula da qual o participante faz parte
+     * Retorna a célula da qual o membro faz parte
      */
     public function minhaCelula()
     {
-        if ($this->isParticipante()) {
+        if ($this->isMembro()) {
             return $this->celulas()->first();
         }
         return null;
@@ -122,5 +124,13 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Campanha::class, 'participacao_campanha', 'usuario_id', 'campanha_id')
             ->withPivot(['data_participacao', 'tipo_participacao', 'valor_doado', 'quantidade', 'observacoes']);
+    }
+
+    /**
+     * Solicitações de entrada em células
+     */
+    public function solicitacoesEntrada()
+    {
+        return $this->hasMany(SolicitacaoEntradaCelula::class, 'usuario_id');
     }
 }

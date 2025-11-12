@@ -3,11 +3,11 @@
     <head>
         @include('partials.head')
         <style>
-            .gradient-green {
-                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            .gradient-blue {
+                background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
             }
-            .gradient-green-hover:hover {
-                background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            .gradient-blue-hover:hover {
+                background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
             }
             .card-shadow {
                 box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
@@ -16,7 +16,7 @@
                 box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
             }
             .text-gradient {
-                background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+                background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
                 -webkit-background-clip: text;
                 -webkit-text-fill-color: transparent;
                 background-clip: text;
@@ -30,8 +30,8 @@
             }
             
             /* Garantir que textos em fundos coloridos sejam escuros */
-            .from-green-500 .text-gray-900,
             .from-blue-500 .text-gray-900,
+            .from-blue-600 .text-gray-900,
             .from-purple-500 .text-gray-900,
             .from-orange-500 .text-gray-900 {
                 color: #111827 !important;
@@ -59,16 +59,110 @@
             .cursor-not-allowed {
                 color: #4b5563 !important;
             }
+            
+            /* Forçar light mode no menu dropdown do Flux */
+            [data-flux-menu],
+            [data-flux-menu] > *,
+            [data-flux-menu] [role="menu"],
+            [data-flux-menu] [role="menuitem"],
+            flux-menu,
+            flux-menu > * {
+                background-color: #ffffff !important;
+                color: #374151 !important;
+            }
+            
+            /* Estilizar itens do menu */
+            [data-flux-menu] [role="menuitem"],
+            flux-menu-item,
+            flux-menu-item > *,
+            flux-menu-item a,
+            flux-menu-item button {
+                background-color: #ffffff !important;
+                color: #374151 !important;
+            }
+            
+            /* Hover nos itens do menu */
+            [data-flux-menu] [role="menuitem"]:hover,
+            flux-menu-item:hover,
+            flux-menu-item:hover > *,
+            flux-menu-item a:hover,
+            flux-menu-item button:hover {
+                background-color: #f3f4f6 !important;
+                color: #111827 !important;
+            }
+            
+            /* Separadores do menu */
+            [data-flux-menu] [role="separator"],
+            flux-menu-separator {
+                background-color: #e5e7eb !important;
+                border-color: #e5e7eb !important;
+            }
+            
+            /* Ícones do menu */
+            [data-flux-menu] svg,
+            flux-menu-item svg {
+                color: #6b7280 !important;
+            }
+            
+            [data-flux-menu] [role="menuitem"]:hover svg,
+            flux-menu-item:hover svg {
+                color: #374151 !important;
+            }
+            
+            /* Forçar light mode em todos os elementos do menu Flux */
+            flux-menu *,
+            flux-menu-item *,
+            [data-flux-menu] * {
+                color: #374151 !important;
+            }
+            
+            /* Texto dos itens do menu */
+            flux-menu-item span,
+            flux-menu-item a,
+            flux-menu-item button,
+            [data-flux-menu] [role="menuitem"] span,
+            [data-flux-menu] [role="menuitem"] a,
+            [data-flux-menu] [role="menuitem"] button {
+                color: #374151 !important;
+            }
+            
+            /* Remover dark mode do Flux */
+            .dark flux-menu,
+            .dark flux-menu-item,
+            .dark [data-flux-menu] {
+                background-color: #ffffff !important;
+                color: #374151 !important;
+            }
+            
+            .dark flux-menu *,
+            .dark flux-menu-item *,
+            .dark [data-flux-menu] * {
+                color: #374151 !important;
+            }
+            
+            /* Estilos específicos para o dropdown do header */
+            header flux-menu,
+            header flux-menu-item,
+            header [data-flux-menu] {
+                background-color: #ffffff !important;
+                color: #374151 !important;
+            }
+            
+            header flux-menu *,
+            header flux-menu-item *,
+            header [data-flux-menu] * {
+                color: #374151 !important;
+            }
         </style>
     </head>
     <body class="min-h-screen bg-white">
         <div class="flex h-screen">
             <!-- Sidebar -->
-            <div class="w-64 gradient-green text-white flex flex-col shadow-xl">
+            <div class="w-64 gradient-blue text-white flex flex-col shadow-xl">
                 <flux:sidebar.toggle class="lg:hidden absolute top-4 left-4 z-50 text-white" icon="x-mark" />
                 
                 <!-- Logo -->
-                <div class="p-6 border-b border-green-400/30">
+                <div class="p-6 border-b border-blue-400/30">
                     <div class="flex items-center space-x-3">
                         <div class="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
                             <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
@@ -128,9 +222,7 @@
                     @endif
 
                     <a href="{{ route('avisos.index') }}" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/10 transition-all duration-200 {{ request()->routeIs('avisos.*') ? 'bg-white/20 shadow-lg' : '' }}" wire:navigate>
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-5 5v-5zM4.828 7l2.586 2.586a2 2 0 002.828 0L12.828 7H4.828z"/>
-                        </svg>
+                        <i class="fas fa-bell" style="width: 1.25rem; height: 1.25rem; font-size: 1.25rem;"></i>
                         <span class="font-medium">Avisos</span>
                     </a>
 
@@ -147,17 +239,26 @@
                         </svg>
                         <span class="font-medium">{{ auth()->user()->isLider() ? 'Campanhas' : 'Campanhas Ativas' }}</span>
                     </a>
+
+                    @if(auth()->user()->isLider())
+                        <a href="{{ route('relatorios.presenca') }}" class="flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-white/10 transition-all duration-200 {{ request()->routeIs('relatorios.*') ? 'bg-white/20 shadow-lg' : '' }}" wire:navigate>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                            </svg>
+                            <span class="font-medium">Relatórios</span>
+                        </a>
+                    @endif
                 </nav>
 
                 <!-- User Profile -->
-                <div class="p-4 border-t border-green-400/30">
+                <div class="p-4 border-t border-blue-400/30">
                     <div class="flex items-center space-x-3">
                         <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
                             <span class="text-white font-bold text-sm">{{ auth()->user()->initials() }}</span>
                         </div>
                         <div>
                             <div class="text-sm font-semibold text-white">{{ auth()->user()->name }}</div>
-                            <div class="text-xs text-green-200">{{ auth()->user()->isLider() ? 'Líder de Célula' : 'Participante' }}</div>
+                            <div class="text-xs text-blue-200">{{ auth()->user()->isLider() ? 'Líder de Célula' : 'Participante' }}</div>
                         </div>
                     </div>
                 </div>
@@ -181,6 +282,8 @@
                                 Temas de Estudo
                             @elseif(request()->routeIs('campanhas.index'))
                                 {{ auth()->user()->isLider() ? 'Campanhas' : 'Campanhas Ativas' }}
+                            @elseif(request()->routeIs('relatorios.*'))
+                                Relatórios de Presença
                             @else
                                 {{ $title ?? 'Dashboard' }}
                             @endif
@@ -188,7 +291,7 @@
                         <div class="flex items-center space-x-4">
                             <flux:dropdown position="bottom" align="end">
                                 <button class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors">
-                                    <div class="w-10 h-10 bg-gradient-to-r from-green-500 to-green-600 rounded-xl flex items-center justify-center shadow-lg">
+                                    <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg">
                                         <span class="text-sm font-bold text-white">{{ auth()->user()->initials() }}</span>
                                     </div>
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -197,12 +300,12 @@
                                 </button>
 
                                 <flux:menu>
-                                    <flux:menu.item :href="route('settings.profile')" icon="cog" wire:navigate>{{ __('Settings') }}</flux:menu.item>
+                                    <flux:menu.item :href="route('settings.profile')" icon="cog" wire:navigate style="color: #374151 !important;">Configurações</flux:menu.item>
                                     <flux:menu.separator />
                                     <form method="POST" action="{{ route('logout') }}" class="w-full">
                                         @csrf
-                                        <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full">
-                                            {{ __('Log Out') }}
+                                        <flux:menu.item as="button" type="submit" icon="arrow-right-start-on-rectangle" class="w-full" style="color: #374151 !important;">
+                                            Sair
                                         </flux:menu.item>
                                     </form>
                                 </flux:menu>
@@ -218,6 +321,8 @@
             </div>
         </div>
 
+        @stack('scripts')
+        @livewireScripts
         @fluxScripts
     </body>
 </html>
