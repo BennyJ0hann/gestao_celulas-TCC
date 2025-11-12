@@ -38,4 +38,10 @@ class Campanha extends Model
         return $this->belongsToMany(User::class, 'participacao_campanha', 'campanha_id', 'usuario_id')
             ->withPivot(['data_participacao', 'tipo_participacao', 'valor_doado', 'quantidade', 'observacoes']);
     }
+
+    public function celulas()
+    {
+        return $this->belongsToMany(Celula::class, 'campanha_celula', 'campanha_id', 'celula_id')
+            ->withPivot('data_associacao');
+    }
 }

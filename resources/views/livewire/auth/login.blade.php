@@ -15,7 +15,7 @@
                 autofocus
                 autocomplete="email"
                 placeholder="email@example.com"
-                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200"
+                class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
             />
         </div>
 
@@ -32,11 +32,11 @@
                     autocomplete="current-password"
                     :placeholder="__('Password')"
                     viewable
-                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-200"
+                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
                 />
 
                 @if (Route::has('password.request'))
-                    <flux:link class="absolute end-0 top-0 text-sm text-green-600 hover:text-green-700 font-medium" :href="route('password.request')" wire:navigate>
+                    <flux:link class="absolute end-0 top-0 text-sm text-blue-600 hover:text-blue-700 font-medium" :href="route('password.request')" wire:navigate>
                         {{ __('Forgot your password?') }}
                     </flux:link>
                 @endif
@@ -53,7 +53,7 @@
             <flux:button 
                 variant="primary" 
                 type="submit" 
-                class="w-full bg-gradient-to-r from-green-500 to-green-600 hover:from-green-600 hover:to-green-700 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02]"
+                class="w-full bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-700 hover:to-blue-800 text-white font-semibold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transition-all duration-200 transform hover:scale-[1.02]"
             >
                 {{ __('Log in') }}
             </flux:button>
@@ -64,7 +64,7 @@
         <div class="text-center pt-4 border-t border-gray-200">
             <p class="text-sm text-gray-600">
                 {{ __('Don\'t have an account?') }}
-                <flux:link :href="route('register')" wire:navigate class="text-green-600 hover:text-green-700 font-semibold">
+                <flux:link :href="route('register')" wire:navigate class="text-blue-600 hover:text-blue-700 font-semibold">
                     {{ __('Sign up') }}
                 </flux:link>
             </p>

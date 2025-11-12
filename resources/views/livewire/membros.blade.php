@@ -1,7 +1,7 @@
 <div>
     <!-- Mensagens de Feedback -->
     @if (session()->has('message'))
-        <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded-lg mb-6">
+        <div class="bg-blue-100 border border-blue-400 text-blue-700 px-4 py-3 rounded-lg mb-6">
             {{ session('message') }}
         </div>
     @endif
@@ -16,13 +16,11 @@
     <div class="bg-white rounded-2xl card-shadow-lg border border-gray-200 p-8 mb-8 hover:shadow-xl transition-all duration-300">
         <div class="flex items-center mb-6">
             <div class="w-12 h-12 bg-gradient-to-r from-purple-500 to-purple-600 rounded-xl flex items-center justify-center shadow-lg mr-4">
-                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
-                </svg>
+                <i class="fas fa-user-plus text-white" style="font-size: 1.25rem;"></i>
             </div>
-            <h3 class="text-2xl font-bold text-gradient">{{ $isEditing ? 'Editar Membro' : 'Novo Membro' }}</h3>
+            <h3 class="text-2xl font-bold text-gradient">Novo Membro</h3>
         </div>
-        <form wire:submit.prevent="{{ $isEditing ? 'atualizar' : 'salvar' }}" class="space-y-6">
+        <form wire:submit.prevent="salvar" class="space-y-6">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                     <label class="block text-sm font-semibold text-gray-700 mb-3">Nome Completo</label>
@@ -52,15 +50,10 @@
                 @error('celula_id') <span class="text-red-500 text-sm mt-1">{{ $message }}</span> @enderror
             </div>
             <div class="flex justify-end space-x-4">
-                @if($isEditing)
-                    <button type="button" wire:click="cancelar" class="px-8 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-all duration-200 shadow-lg font-semibold" style="background-color: #6b7280 !important; color: white !important; border: none !important;">
-                        Cancelar
-                    </button>
-                @endif
                 <button type="submit" 
-                        class="px-8 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all duration-200 shadow-lg font-semibold"
-                        style="background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important; color: white !important; border: none !important;">
-                    {{ $isEditing ? 'Atualizar' : 'Salvar' }}
+                        class="px-8 py-3 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all duration-200 shadow-lg font-semibold"
+                        style="background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%) !important; color: white !important; border: none !important;">
+                    Salvar
                 </button>
             </div>
         </form>
@@ -71,9 +64,7 @@
         <div class="px-8 py-6 border-b border-gray-200/50 bg-gradient-to-r from-gray-50 to-gray-100">
             <div class="flex items-center">
                 <div class="w-12 h-12 bg-gradient-to-r from-indigo-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-lg mr-4">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
-                    </svg>
+                    <i class="fas fa-users text-white" style="font-size: 1.25rem;"></i>
                 </div>
                 <h3 class="text-2xl font-bold text-gradient">Membros</h3>
             </div>
@@ -109,13 +100,17 @@
                             </td>
                             <td class="px-8 py-6 whitespace-nowrap text-sm font-medium">
                                 <div class="flex space-x-2">
-                                    <button wire:click="verEstatisticas({{ $membro->id }})" class="px-3 py-1 rounded-lg transition-all duration-200 text-xs font-semibold" style="color: #1d4ed8 !important; background-color: #dbeafe !important; border: 1px solid #93c5fd;">
-                                        📊 Stats
+                                    <button 
+                                        wire:click="verEstatisticas({{ $membro->id }})" 
+                                        class="px-3 py-1 rounded-lg transition-all duration-200 text-xs font-semibold hover:opacity-90"
+                                        style="color: #1d4ed8 !important; background-color: #dbeafe !important; border: 1px solid #93c5fd !important;">
+                                        📊 Status
                                     </button>
-                                    <button wire:click="editar({{ $membro->id }})" class="px-3 py-1 rounded-lg transition-all duration-200 text-xs font-semibold" style="color: #d97706 !important; background-color: #fef3c7 !important; border: 1px solid #fcd34d;">
-                                        ✏️ Editar
-                                    </button>
-                                    <button wire:click="deletar({{ $membro->id }})" class="px-3 py-1 rounded-lg transition-all duration-200 text-xs font-semibold" style="color: #dc2626 !important; background-color: #fee2e2 !important; border: 1px solid #fca5a5;">
+                                    <button 
+                                        wire:click="deletar({{ $membro->id }})" 
+                                        wire:confirm="Tem certeza que deseja remover este membro da célula?"
+                                        class="px-3 py-1 rounded-lg transition-all duration-200 text-xs font-semibold hover:opacity-90"
+                                        style="color: #dc2626 !important; background-color: #fee2e2 !important; border: 1px solid #fca5a5 !important;">
                                         🗑️ Excluir
                                     </button>
                                 </div>
@@ -133,4 +128,13 @@
     <!-- Modal de Estatísticas -->
     <x-modal-estatisticas />
 </div>
+
+@push('scripts')
+<script>
+    // Garantir que o body não fique bloqueado quando a página carregar
+    document.addEventListener('DOMContentLoaded', function() {
+        document.body.style.overflow = '';
+    });
+</script>
+@endpush
 

@@ -19,6 +19,7 @@ return new class extends Migration
             $table->string('url')->nullable();
             $table->foreignId('autor_id')->constrained('users')->cascadeOnDelete();
             $table->dateTime('data_publicacao');
+            $table->timestamps();
         });
     }
 
