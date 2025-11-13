@@ -21,6 +21,7 @@ return new class extends Migration
             $table->enum('tipo_campanha', ['financeira','doacao','outra']);
             $table->enum('status', ['ativa','inativa']);
             $table->decimal('meta_arrecadacao', 12, 2)->nullable();
+            $table->timestamps();
         });
     }
 

@@ -18,6 +18,7 @@ return new class extends Migration
             $table->foreignId('destinatario_id')->constrained('celulas')->cascadeOnDelete();
             $table->dateTime('data_envio');
             $table->foreignId('usuario_id')->constrained('users')->cascadeOnDelete(); // autor
+            $table->timestamps();
         });
     }
 

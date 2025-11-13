@@ -1,43 +1,11 @@
-@import 'tailwindcss';
 @import '../../vendor/livewire/flux/dist/flux.css';
 
-@source '../views';
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../vendor/livewire/flux-pro/stubs/**/*.blade.php';
-@source '../../vendor/livewire/flux/stubs/**/*.blade.php';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-@custom-variant dark (&:where(.dark, .dark *));
-
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
-
-    --color-zinc-50: #fafafa;
-    --color-zinc-100: #f5f5f5;
-    --color-zinc-200: #e5e5e5;
-    --color-zinc-300: #d4d4d4;
-    --color-zinc-400: #a3a3a3;
-    --color-zinc-500: #737373;
-    --color-zinc-600: #525252;
-    --color-zinc-700: #404040;
-    --color-zinc-800: #262626;
-    --color-zinc-900: #171717;
-    --color-zinc-950: #0a0a0a;
-
-    --color-accent: var(--color-neutral-800);
-    --color-accent-content: var(--color-neutral-800);
-    --color-accent-foreground: var(--color-white);
-}
-
-@layer theme {
-    .dark {
-        --color-accent: var(--color-white);
-        --color-accent-content: var(--color-white);
-        --color-accent-foreground: var(--color-neutral-800);
-    }
-}
-
+/* Custom styles */
 @layer base {
-
     *,
     ::after,
     ::before,
@@ -47,20 +15,168 @@
     }
 }
 
-[data-flux-field]:not(ui-radio, ui-checkbox) {
-    @apply grid gap-2;
+@layer components {
+    [data-flux-field]:not(ui-radio, ui-checkbox) {
+        @apply grid gap-2;
+    }
+
+    [data-flux-label] {
+        @apply !mb-0 !leading-tight;
+    }
+
+    input:focus[data-flux-control],
+    textarea:focus[data-flux-control],
+    select:focus[data-flux-control] {
+        @apply outline-none ring-2 ring-blue-500 ring-offset-2;
+    }
 }
 
-[data-flux-label] {
-    @apply  !mb-0 !leading-tight;
+/* Custom utilities */
+.text-gradient {
+    @apply bg-gradient-to-r from-blue-600 to-blue-700 bg-clip-text text-transparent;
 }
 
-input:focus[data-flux-control],
-textarea:focus[data-flux-control],
-select:focus[data-flux-control] {
-    @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-accent-foreground;
+.card-shadow-lg {
+    @apply shadow-lg;
 }
 
-/* \[:where(&)\]:size-4 {
-    @apply size-4;
-} */
+/* Estilos para checkboxes - garantir fundo branco quando desmarcado */
+input[type="checkbox"] {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    border: 2px solid #d1d5db !important;
+    appearance: checkbox !important;
+    -webkit-appearance: checkbox !important;
+    -moz-appearance: checkbox !important;
+    color-scheme: light !important;
+}
+
+input[type="checkbox"]:not(:checked) {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    border-color: #d1d5db !important;
+}
+
+input[type="checkbox"]:checked {
+    background-color: #2563eb !important;
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    accent-color: #2563eb !important;
+}
+
+/* Estilos para radio buttons - garantir fundo branco quando não selecionado */
+input[type="radio"] {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    border: 2px solid #d1d5db !important;
+    appearance: radio !important;
+    -webkit-appearance: radio !important;
+    -moz-appearance: radio !important;
+    color-scheme: light !important;
+}
+
+input[type="radio"]:not(:checked) {
+    background-color: #ffffff !important;
+    background: #ffffff !important;
+    border-color: #d1d5db !important;
+}
+
+input[type="radio"]:checked {
+    background-color: #2563eb !important;
+    background: #2563eb !important;
+    border-color: #2563eb !important;
+    accent-color: #2563eb !important;
+}
+
+/* Forçar light mode no menu dropdown do Flux */
+[data-flux-menu],
+[data-flux-menu] > *,
+[data-flux-menu] [role="menu"],
+[data-flux-menu] [role="menuitem"],
+flux-menu,
+flux-menu > * {
+    background-color: #ffffff !important;
+    color: #374151 !important;
+}
+
+/* Estilizar itens do menu */
+[data-flux-menu] [role="menuitem"],
+flux-menu-item,
+flux-menu-item > *,
+flux-menu-item a,
+flux-menu-item button {
+    background-color: #ffffff !important;
+    color: #374151 !important;
+}
+
+/* Hover nos itens do menu */
+[data-flux-menu] [role="menuitem"]:hover,
+flux-menu-item:hover,
+flux-menu-item:hover > *,
+flux-menu-item a:hover,
+flux-menu-item button:hover {
+    background-color: #f3f4f6 !important;
+    color: #111827 !important;
+}
+
+/* Separadores do menu */
+[data-flux-menu] [role="separator"],
+flux-menu-separator {
+    background-color: #e5e7eb !important;
+    border-color: #e5e7eb !important;
+}
+
+/* Ícones do menu */
+[data-flux-menu] svg,
+flux-menu-item svg {
+    color: #6b7280 !important;
+}
+
+[data-flux-menu] [role="menuitem"]:hover svg,
+flux-menu-item:hover svg {
+    color: #374151 !important;
+}
+
+/* Dropdown do Flux - forçar light mode */
+[data-flux-dropdown],
+[data-flux-dropdown] > * {
+    background-color: #ffffff !important;
+}
+
+/* Menu do Flux - garantir fundo branco */
+flux-menu {
+    background-color: #ffffff !important;
+    border: 1px solid #e5e7eb !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Forçar light mode em todos os elementos do menu Flux */
+flux-menu *,
+flux-menu-item *,
+[data-flux-menu] * {
+    color: #374151 !important;
+}
+
+/* Texto dos itens do menu */
+flux-menu-item span,
+flux-menu-item a,
+flux-menu-item button,
+[data-flux-menu] [role="menuitem"] span,
+[data-flux-menu] [role="menuitem"] a,
+[data-flux-menu] [role="menuitem"] button {
+    color: #374151 !important;
+}
+
+/* Remover dark mode do Flux */
+.dark flux-menu,
+.dark flux-menu-item,
+.dark [data-flux-menu] {
+    background-color: #ffffff !important;
+    color: #374151 !important;
+}
+
+.dark flux-menu *,
+.dark flux-menu-item *,
+.dark [data-flux-menu] * {
+    color: #374151 !important;
+}

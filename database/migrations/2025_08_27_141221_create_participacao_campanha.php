@@ -16,6 +16,9 @@ return new class extends Migration
             $table->foreignId('campanha_id')->constrained('campanhas')->cascadeOnDelete();
             $table->date('data_participacao')->nullable();
             $table->enum('tipo_participacao', ['financeira','voluntario','outro']);
+            $table->decimal('valor_doado', 10, 2)->nullable();
+            $table->integer('quantidade')->nullable();
+            $table->text('observacoes')->nullable();
             $table->primary(['usuario_id', 'campanha_id']);
         });
     }

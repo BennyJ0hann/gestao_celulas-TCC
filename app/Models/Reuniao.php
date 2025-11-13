@@ -29,4 +29,19 @@ class Reuniao extends Model
         return $this->belongsToMany(User::class, 'presencas', 'reuniao_id', 'usuario_id')
             ->withPivot(['presente', 'observacoes']);
     }
+
+    public function presencas()
+    {
+        return $this->hasMany(Presenca::class, 'reuniao_id');
+    }
+
+    public function presencasConfirmadas()
+    {
+        return $this->presencas()->where('presente', true);
+    }
+
+    public function totalPresencas()
+    {
+        return $this->presencas()->where('presente', true)->count();
+    }
 }

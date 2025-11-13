@@ -22,6 +22,9 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'tipo_usuario',
+        'telefone',
+        'status',
     ];
 
     /**
@@ -69,5 +72,65 @@ class User extends Authenticatable
     {
         return $this->belongsToMany(Reuniao::class, 'presencas', 'usuario_id', 'reuniao_id')
             ->withPivot(['presente', 'observacoes']);
+    }
+
+    /**
+     * Células que o usuário lidera (apenas para líderes)
+     */
+    public function celulasLideradas()
+    {
+        return $this->hasMany(Celula::class, 'id_usuario');
+    }
+
+    /**
+     * Verifica se o usuário é líder
+     */
+    public function isLider(): bool
+    {
+        return $this->tipo_usuario === 'Lider';
+    }
+
+    /**
+     * Verifica se o usuário é membro
+     */
+    public function isMembro(): bool
+    {
+        return $this->tipo_usuario === 'Membro';
+    }
+
+    /**
+     * Retorna a célula da qual o membro faz parte
+     */
+    public function minhaCelula()
+    {
+        if ($this->isMembro()) {
+            return $this->celulas()->first();
+        }
+        return null;
+    }
+
+    /**
+     * Participações em campanhas
+     */
+    public function participacoesCampanhas()
+    {
+        return $this->hasMany(ParticipacaoCampanha::class, 'usuario_id');
+    }
+
+    /**
+     * Campanhas das quais o usuário participa
+     */
+    public function campanhas()
+    {
+        return $this->belongsToMany(Campanha::class, 'participacao_campanha', 'usuario_id', 'campanha_id')
+            ->withPivot(['data_participacao', 'tipo_participacao', 'valor_doado', 'quantidade', 'observacoes']);
+    }
+
+    /**
+     * Solicitações de entrada em células
+     */
+    public function solicitacoesEntrada()
+    {
+        return $this->hasMany(SolicitacaoEntradaCelula::class, 'usuario_id');
     }
 }
