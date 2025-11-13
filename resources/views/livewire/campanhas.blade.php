@@ -26,8 +26,14 @@
         </div>
     @endif
 
+    @if (session()->has('warning'))
+        <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded mb-4">
+            {{ session('warning') }}
+        </div>
+    @endif
+
     <!-- Formulário de Criação/Edição -->
-    @if($showForm && !$campanha_id)
+    @if($showForm)
         <div class="bg-white rounded-lg shadow-md p-6">
             <h3 class="text-lg font-semibold mb-4" style="color: #111827 !important;">{{ $isEditing ? 'Editar Campanha' : 'Nova Campanha' }}</h3>
             
@@ -113,7 +119,7 @@
     @endif
 
     <!-- Formulário de Participação -->
-    @if($showForm && $campanha_id)
+    @if($showForm && $campanha_id && !$isEditing)
         @php
             $campanhaAtual = \App\Models\Campanha::find($campanha_id);
         @endphp
@@ -121,7 +127,11 @@
             <h3 class="text-lg font-semibold mb-4" style="color: #111827 !important;">Participar da Campanha</h3>
             
             <form wire:submit.prevent="salvarParticipacao">
-                @if($campanhaAtual && $campanhaAtual->tipo_campanha === 'financeiro')
+                @php
+                    $tipoCampanha = $campanhaAtual ? $campanhaAtual->tipo_campanha : '';
+                    $isFinanceiro = ($tipoCampanha === 'financeiro' || $tipoCampanha === 'financeira');
+                @endphp
+                @if($campanhaAtual && $isFinanceiro)
                     <div>
                         <label class="block text-sm font-medium mb-2" style="color: #374151 !important;">Valor Doado (R$)</label>
                         <input 
@@ -148,7 +158,7 @@
                         </style>
                         @error('participacao_valor') <span class="text-red-500 text-sm">{{ $message }}</span> @enderror
                     </div>
-                @elseif($campanhaAtual && $campanhaAtual->tipo_campanha === 'material')
+                @elseif($campanhaAtual && !$isFinanceiro && $tipoCampanha !== 'outra')
                     <div>
                         <label class="block text-sm font-medium mb-2" style="color: #374151 !important;">Quantidade (Unidades)</label>
                         <input 
@@ -302,11 +312,24 @@
                     <div class="flex justify-between items-start">
                         <div>
                             <h3 class="text-lg font-semibold text-gray-900">{{ $campanha->titulo }}</h3>
-                            <p class="text-sm text-gray-600 mt-1">{{ $campanha->criador->name }} • {{ ucfirst($campanha->tipo_campanha) }}</p>
+                            @php
+                                $tipoCampanhaDisplay = $campanha->tipo_campanha;
+                                if ($tipoCampanhaDisplay === 'financeira') {
+                                    $tipoCampanhaDisplay = 'Financeiro';
+                                } elseif ($tipoCampanhaDisplay === 'doacao') {
+                                    $tipoCampanhaDisplay = 'Material';
+                                } else {
+                                    $tipoCampanhaDisplay = ucfirst($tipoCampanhaDisplay);
+                                }
+                            @endphp
+                            <p class="text-sm text-gray-600 mt-1">{{ $campanha->criador->name }} • {{ $tipoCampanhaDisplay }}</p>
                         </div>
                         <div class="flex items-center space-x-2">
-                            <span class="px-2 py-1 text-xs rounded-full {{ $campanha->status === 'ativa' ? 'bg-green-200 text-green-800' : 'bg-gray-200 text-gray-800' }}">
-                                {{ ucfirst($campanha->status) }}
+                            @php
+                                $statusAtual = $campanha->status_atual;
+                            @endphp
+                            <span class="px-2 py-1 text-xs rounded-full {{ $statusAtual === 'ativa' ? 'bg-green-200 text-green-800' : 'bg-gray-200 text-gray-800' }}">
+                                {{ ucfirst($statusAtual) }}
                             </span>
                             @if(auth()->user()->isLider() && $campanha->criador_id === auth()->id())
                                 <button wire:click="editar({{ $campanha->id }})" class="text-blue-600 hover:text-blue-800">
@@ -338,7 +361,11 @@
                                 <div class="bg-gradient-to-r from-orange-500 to-orange-600 h-3 rounded-full transition-all duration-500" style="width: {{ $this->calcularProgresso($campanha) }}%"></div>
                             </div>
                             <div class="flex justify-between items-center mt-2 text-sm text-gray-600">
-                                @if($campanha->tipo_campanha === 'financeiro')
+                                @php
+                                    $tipoCampanha = $campanha->tipo_campanha;
+                                    $isFinanceiro = ($tipoCampanha === 'financeiro' || $tipoCampanha === 'financeira');
+                                @endphp
+                                @if($isFinanceiro)
                                     <span>R$ {{ number_format($campanha->participacoes()->where('status', 'aprovada')->sum('valor_doado') ?? 0, 2, ',', '.') }}</span>
                                     <span>Meta: R$ {{ number_format($campanha->meta_arrecadacao, 2, ',', '.') }}</span>
                                 @else
@@ -351,7 +378,7 @@
 
                     <div class="flex justify-between items-center text-sm text-gray-500">
                         <span>Termina em: {{ $campanha->data_fim->format('d/m/Y') }}</span>
-                        @if(auth()->user()->isMembro() && $campanha->status === 'ativa' && $campanha->data_fim > now())
+                        @if(auth()->user()->isMembro() && $campanha->isAtiva())
                             <button 
                                 wire:click="participar({{ $campanha->id }})" 
                                 class="px-4 py-2 rounded-lg hover:opacity-90 transition-all text-sm font-semibold"

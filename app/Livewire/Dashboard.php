@@ -49,12 +49,13 @@ class Dashboard extends Component
             ->limit(3)
             ->get();
         
-        // Campanhas criadas pelo líder
+        // Campanhas criadas pelo líder (usar método isAtiva() para status dinâmico)
         $campanhas = Campanha::where('criador_id', $user->id)
-            ->where('status', 'ativa')
+            ->where('data_fim', '>', now())
             ->orderBy('created_at', 'desc')
             ->limit(2)
-            ->get();
+            ->get()
+            ->filter(fn($campanha) => $campanha->isAtiva());
         
         // Conteúdos recentes criados pelo líder ou associados às suas células
         $conteudos = Conteudo::where(function($query) use ($user, $celulasIds) {
@@ -106,9 +107,8 @@ class Dashboard extends Component
             $celulaId = $celula->id;
             $liderId = $celula->id_usuario;
             
-            // Buscar campanhas associadas à célula OU criadas pelo líder da célula
-            $campanhas = Campanha::where('status', 'ativa')
-                ->where('data_fim', '>', now())
+            // Buscar campanhas associadas à célula OU criadas pelo líder da célula (usar método isAtiva() para status dinâmico)
+            $campanhas = Campanha::where('data_fim', '>', now())
                 ->where(function($query) use ($celulaId, $liderId) {
                     $query->whereHas('celulas', function($q) use ($celulaId) {
                         $q->where('celulas.id', $celulaId);
@@ -117,7 +117,8 @@ class Dashboard extends Component
                 })
                 ->orderBy('created_at', 'desc')
                 ->limit(2)
-                ->get();
+                ->get()
+                ->filter(fn($campanha) => $campanha->isAtiva());
         }
         
         // Conteúdos recentes da célula do membro (incluindo os criados antes de entrar)

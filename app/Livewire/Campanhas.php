@@ -25,7 +25,7 @@ class Campanhas extends Component
         'descricao' => 'nullable|string',
         'tipo_campanha' => 'required|in:financeiro,material,outra',
         'meta_arrecadacao' => 'nullable|numeric|min:0',
-        'data_fim' => 'required|date|after:today',
+        'data_fim' => 'required|date|after_or_equal:today',
     ];
 
     public function render()
@@ -54,9 +54,8 @@ class Campanhas extends Component
                 $celulaId = $celula->id;
                 $liderId = $celula->id_usuario;
                 
-                // Buscar campanhas associadas à célula OU criadas pelo líder da célula
-                $campanhas = Campanha::where('status', 'ativa')
-                    ->where('data_fim', '>', now())
+                // Buscar campanhas associadas à célula OU criadas pelo líder da célula (status dinâmico baseado na data)
+                $campanhas = Campanha::where('data_fim', '>', now())
                     ->where(function($query) use ($celulaId, $liderId) {
                         $query->whereHas('celulas', function($q) use ($celulaId) {
                             $q->where('celulas.id', $celulaId);
@@ -81,29 +80,50 @@ class Campanhas extends Component
 
     public function criar()
     {
-        $this->validate();
-        
-        $campanha = Campanha::create([
-            'titulo' => $this->titulo,
-            'descricao' => $this->descricao,
-            'tipo_campanha' => $this->tipo_campanha,
-            'meta_arrecadacao' => $this->meta_arrecadacao,
-            'data_inicio' => now(),
-            'data_fim' => $this->data_fim,
-            'criador_id' => Auth::id(),
-            'status' => 'ativa',
-        ]);
+        try {
+            $this->validate();
+            
+            // Converter tipo_campanha para o formato do banco se necessário
+            $tipoCampanha = $this->tipo_campanha;
+            if ($tipoCampanha === 'financeiro') {
+                $tipoCampanha = 'financeira';
+            } elseif ($tipoCampanha === 'material') {
+                $tipoCampanha = 'doacao';
+            }
+            
+            // Determinar status baseado na data
+            $dataFim = \Carbon\Carbon::parse($this->data_fim);
+            $status = $dataFim->isFuture() ? 'ativa' : 'inativa';
+            
+            $campanha = Campanha::create([
+                'titulo' => $this->titulo,
+                'descricao' => $this->descricao,
+                'tipo_campanha' => $tipoCampanha,
+                'meta_arrecadacao' => $this->meta_arrecadacao,
+                'data_inicio' => now(),
+                'data_fim' => $this->data_fim,
+                'criador_id' => Auth::id(),
+                'status' => $status,
+            ]);
 
-        // Associar campanha às células do líder
-        $user = Auth::user();
-        if ($user->isLider()) {
-            $celulasIds = $user->celulasLideradas()->pluck('id');
-            $campanha->celulas()->attach($celulasIds, ['data_associacao' => now()]);
+            // Associar campanha às células do líder (se houver células)
+            $user = Auth::user();
+            if ($user->isLider()) {
+                $celulasIds = $user->celulasLideradas()->pluck('id');
+                if ($celulasIds->isNotEmpty()) {
+                    $campanha->celulas()->attach($celulasIds, ['data_associacao' => now()]);
+                }
+            }
+
+            $this->reset(['titulo', 'descricao', 'tipo_campanha', 'meta_arrecadacao', 'data_fim']);
+            $this->showForm = false;
+            session()->flash('message', 'Campanha criada com sucesso!');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Erro ao criar campanha: ' . $e->getMessage());
+            \Log::error('Erro ao criar campanha: ' . $e->getMessage(), [
+                'trace' => $e->getTraceAsString()
+            ]);
         }
-
-        $this->reset(['titulo', 'descricao', 'tipo_campanha', 'meta_arrecadacao', 'data_fim']);
-        $this->showForm = false;
-        session()->flash('message', 'Campanha criada com sucesso!');
     }
 
     public function editar($id)
@@ -112,7 +132,16 @@ class Campanhas extends Component
         $this->campanha_id = $id;
         $this->titulo = $campanha->titulo;
         $this->descricao = $campanha->descricao;
-        $this->tipo_campanha = $campanha->tipo_campanha;
+        
+        // Converter tipo_campanha do banco para o formato do formulário
+        $tipoCampanha = $campanha->tipo_campanha;
+        if ($tipoCampanha === 'financeira') {
+            $tipoCampanha = 'financeiro';
+        } elseif ($tipoCampanha === 'doacao') {
+            $tipoCampanha = 'material';
+        }
+        $this->tipo_campanha = $tipoCampanha;
+        
         $this->meta_arrecadacao = $campanha->meta_arrecadacao;
         $this->data_fim = $campanha->data_fim->format('Y-m-d');
         $this->isEditing = true;
@@ -121,21 +150,40 @@ class Campanhas extends Component
 
     public function atualizar()
     {
-        $this->validate();
-        
-        $campanha = Campanha::findOrFail($this->campanha_id);
-        $campanha->update([
-            'titulo' => $this->titulo,
-            'descricao' => $this->descricao,
-            'tipo_campanha' => $this->tipo_campanha,
-            'meta_arrecadacao' => $this->meta_arrecadacao,
-            'data_fim' => $this->data_fim,
-        ]);
+        try {
+            $this->validate();
+            
+            $campanha = Campanha::findOrFail($this->campanha_id);
+            
+            // Converter tipo_campanha para o formato do banco se necessário
+            $tipoCampanha = $this->tipo_campanha;
+            if ($tipoCampanha === 'financeiro') {
+                $tipoCampanha = 'financeira';
+            } elseif ($tipoCampanha === 'material') {
+                $tipoCampanha = 'doacao';
+            }
+            
+            // Determinar status baseado na data
+            $dataFim = \Carbon\Carbon::parse($this->data_fim);
+            $status = $dataFim->isFuture() ? 'ativa' : 'inativa';
+            
+            $campanha->update([
+                'titulo' => $this->titulo,
+                'descricao' => $this->descricao,
+                'tipo_campanha' => $tipoCampanha,
+                'meta_arrecadacao' => $this->meta_arrecadacao,
+                'data_fim' => $this->data_fim,
+                'status' => $status,
+            ]);
 
-        $this->reset(['titulo', 'descricao', 'tipo_campanha', 'meta_arrecadacao', 'data_fim', 'campanha_id']);
-        $this->isEditing = false;
-        $this->showForm = false;
-        session()->flash('message', 'Campanha atualizada com sucesso!');
+            $this->reset(['titulo', 'descricao', 'tipo_campanha', 'meta_arrecadacao', 'data_fim', 'campanha_id']);
+            $this->isEditing = false;
+            $this->showForm = false;
+            session()->flash('message', 'Campanha atualizada com sucesso!');
+        } catch (\Exception $e) {
+            session()->flash('error', 'Erro ao atualizar campanha: ' . $e->getMessage());
+            \Log::error('Erro ao atualizar campanha: ' . $e->getMessage());
+        }
     }
 
     public function excluir($id)
@@ -161,7 +209,10 @@ class Campanhas extends Component
             $campanha = Campanha::findOrFail($this->campanha_id);
             
             // Validação baseada no tipo de campanha
-            if ($campanha->tipo_campanha === 'financeiro') {
+            $tipoCampanha = $campanha->tipo_campanha;
+            $isFinanceiro = ($tipoCampanha === 'financeiro' || $tipoCampanha === 'financeira');
+            
+            if ($isFinanceiro) {
                 $this->validate([
                     'participacao_valor' => 'required|numeric|min:0.01',
                     'participacao_observacoes' => 'nullable|string',
@@ -171,7 +222,7 @@ class Campanhas extends Component
                     'participacao_valor.min' => 'O valor mínimo é R$ 0,01.',
                 ]);
                 $this->participacao_quantidade = null;
-            } elseif ($campanha->tipo_campanha === 'material') {
+            } elseif ($tipoCampanha === 'material' || $tipoCampanha === 'doacao') {
                 $this->validate([
                     'participacao_quantidade' => 'required|integer|min:1',
                     'participacao_observacoes' => 'nullable|string',
@@ -202,9 +253,10 @@ class Campanhas extends Component
 
             // Determinar tipo de participação baseado no tipo de campanha
             $tipoParticipacao = 'outro';
-            if ($campanha->tipo_campanha === 'financeiro') {
+            $tipoCampanha = $campanha->tipo_campanha;
+            if ($tipoCampanha === 'financeiro' || $tipoCampanha === 'financeira') {
                 $tipoParticipacao = 'financeira';
-            } elseif ($campanha->tipo_campanha === 'material') {
+            } elseif ($tipoCampanha === 'material' || $tipoCampanha === 'doacao') {
                 $tipoParticipacao = 'voluntario';
             }
 
@@ -241,8 +293,16 @@ class Campanhas extends Component
     {
         if (!$campanha->meta_arrecadacao) return 0;
         
+        // Recarregar participações para garantir dados atualizados
+        $campanha->refresh();
+        $campanha->load('participacoes');
+        
+        // Verificar tipo de campanha (pode ser 'financeira' ou 'financeiro')
+        $tipoCampanha = $campanha->tipo_campanha;
+        $isFinanceiro = ($tipoCampanha === 'financeiro' || $tipoCampanha === 'financeira');
+        
         // Soma apenas participações aprovadas
-        if ($campanha->tipo_campanha === 'financeiro') {
+        if ($isFinanceiro) {
             $totalArrecadado = $campanha->participacoes()
                 ->where('status', 'aprovada')
                 ->sum('valor_doado') ?? 0;
@@ -275,11 +335,19 @@ class Campanhas extends Component
                 return;
             }
 
-            // Aprovar participação usando DB diretamente devido à chave primária composta
+            // Atualizar status usando DB diretamente devido à chave primária composta
             DB::table('participacao_campanha')
                 ->where('usuario_id', $usuarioId)
                 ->where('campanha_id', $campanhaId)
                 ->update(['status' => 'aprovada']);
+
+            // Limpar cache do relacionamento para forçar recálculo
+            $campanha->refresh();
+            $campanha->unsetRelation('participacoes');
+            $campanha->load('participacoes');
+            
+            // Forçar re-renderização do componente Livewire
+            $this->resetPage();
 
             session()->flash('message', 'Doação aprovada com sucesso!');
         } catch (\Exception $e) {
@@ -308,11 +376,16 @@ class Campanhas extends Component
                 return;
             }
 
-            // Rejeitar participação usando DB diretamente devido à chave primária composta
+            // Atualizar status usando DB diretamente devido à chave primária composta
             DB::table('participacao_campanha')
                 ->where('usuario_id', $usuarioId)
                 ->where('campanha_id', $campanhaId)
                 ->update(['status' => 'rejeitada']);
+
+            // Limpar cache do relacionamento para forçar recálculo
+            $campanha->refresh();
+            $campanha->unsetRelation('participacoes');
+            $campanha->load('participacoes');
 
             session()->flash('message', 'Doação rejeitada.');
         } catch (\Exception $e) {

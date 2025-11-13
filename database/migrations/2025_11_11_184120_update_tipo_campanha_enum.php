@@ -11,10 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Primeiro, alterar o enum para incluir os novos valores
-        \DB::statement("ALTER TABLE campanhas MODIFY COLUMN tipo_campanha ENUM('financeira', 'doacao', 'financeiro', 'material', 'outra') NOT NULL");
+        // SQLite não suporta MODIFY COLUMN ou ENUM diretamente
+        // Apenas atualizamos os valores existentes
+        // O enum no SQLite é armazenado como string, então apenas atualizamos os valores
         
-        // Depois, atualizar valores existentes
         \DB::table('campanhas')
             ->where('tipo_campanha', 'doacao')
             ->update(['tipo_campanha' => 'material']);
@@ -22,9 +22,6 @@ return new class extends Migration
         \DB::table('campanhas')
             ->where('tipo_campanha', 'financeira')
             ->update(['tipo_campanha' => 'financeiro']);
-
-        // Por fim, remover os valores antigos do enum
-        \DB::statement("ALTER TABLE campanhas MODIFY COLUMN tipo_campanha ENUM('financeiro', 'material', 'outra') NOT NULL");
     }
 
     /**
@@ -40,8 +37,5 @@ return new class extends Migration
         \DB::table('campanhas')
             ->where('tipo_campanha', 'financeiro')
             ->update(['tipo_campanha' => 'financeira']);
-
-        // Reverter o enum
-        \DB::statement("ALTER TABLE campanhas MODIFY COLUMN tipo_campanha ENUM('financeira', 'doacao', 'outra') NOT NULL");
     }
 };

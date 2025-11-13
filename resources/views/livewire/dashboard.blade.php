@@ -49,7 +49,9 @@
     <div class="bg-white rounded-2xl card-shadow-lg border border-gray-200 p-8 hover:shadow-xl transition-all duration-300">
         <div class="flex items-center mb-6">
             <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-blue-600 rounded-xl flex items-center justify-center shadow-lg mr-4">
-                <i class="fas fa-bell text-white" style="font-size: 1.25rem;"></i>
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
             </div>
             <h2 class="text-2xl font-bold text-gradient" style="color: #111827 !important;">Avisos Recentes</h2>
         </div>
@@ -169,7 +171,9 @@
                     @if($campanha->meta_arrecadacao)
                         <div class="w-full bg-gray-200 rounded-full h-3 mb-3">
                             @php
-                                if ($campanha->tipo_campanha === 'financeiro') {
+                                $tipoCampanha = $campanha->tipo_campanha;
+                                $isFinanceiro = ($tipoCampanha === 'financeiro' || $tipoCampanha === 'financeira');
+                                if ($isFinanceiro) {
                                     $totalArrecadado = $campanha->participacoes()->where('status', 'aprovada')->sum('valor_doado') ?? 0;
                                 } else {
                                     $totalArrecadado = $campanha->participacoes()->where('status', 'aprovada')->sum('quantidade') ?? 0;
@@ -179,7 +183,7 @@
                             <div class="bg-gradient-to-r from-orange-500 to-orange-600 h-3 rounded-full transition-all duration-500" style="width: {{ $progresso }}%"></div>
                         </div>
                         <div class="flex justify-between items-center mb-4">
-                            @if($campanha->tipo_campanha === 'financeiro')
+                            @if($isFinanceiro)
                                 <p class="text-sm text-gray-600 font-medium" style="color: #4b5563 !important;">R$ {{ number_format($totalArrecadado, 2, ',', '.') }} / R$ {{ number_format($campanha->meta_arrecadacao, 2, ',', '.') }}</p>
                             @else
                                 <p class="text-sm text-gray-600 font-medium" style="color: #4b5563 !important;">{{ number_format($totalArrecadado, 0, ',', '.') }} / {{ number_format($campanha->meta_arrecadacao, 0, ',', '.') }} unidades</p>

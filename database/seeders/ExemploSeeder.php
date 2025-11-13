@@ -27,29 +27,48 @@ class ExemploSeeder extends Seeder
     public function run(): void
     {
         // Limpar dados existentes (opcional - comentar se quiser manter dados)
+        // SQLite não suporta FOREIGN_KEY_CHECKS, então desabilitamos temporariamente
         try {
-            DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            DB::statement('PRAGMA foreign_keys = OFF;');
         } catch (\Exception $e) {
-            // SQLite não suporta FOREIGN_KEY_CHECKS, continuar normalmente
+            // Se não for SQLite, tenta MySQL
+            try {
+                DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+            } catch (\Exception $e2) {
+                // Continua normalmente
+            }
         }
         
-        PresencaCelula::truncate();
-        Presenca::truncate();
-        ParticipacaoCampanha::truncate();
-        SolicitacaoEntradaCelula::truncate();
-        MembroCelula::truncate();
-        Reuniao::truncate();
-        Aviso::truncate();
-        Conteudo::truncate();
-        DB::table('campanha_celula')->truncate();
-        Campanha::truncate();
-        Celula::truncate();
-        User::truncate();
+        // Limpar tabelas na ordem correta (respeitando foreign keys)
+        DB::table('presenca_celula')->delete();
+        DB::table('presencas')->delete();
+        DB::table('participacao_campanha')->delete();
+        DB::table('solicitacoes_entrada_celula')->delete();
+        DB::table('membro_celula')->delete();
+        DB::table('reunioes')->delete();
+        DB::table('avisos')->delete();
+        DB::table('conteudos')->delete();
+        DB::table('campanha_celula')->delete();
+        DB::table('campanhas')->delete();
+        DB::table('celulas')->delete();
+        DB::table('users')->delete();
         
+        // Resetar sequências (SQLite)
         try {
-            DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+            DB::statement('DELETE FROM sqlite_sequence WHERE name IN (\'users\', \'celulas\', \'reunioes\', \'presencas\', \'presenca_celula\', \'avisos\', \'campanhas\', \'participacao_campanha\', \'conteudos\', \'solicitacoes_entrada_celula\', \'membro_celula\');');
         } catch (\Exception $e) {
-            // SQLite não suporta FOREIGN_KEY_CHECKS, continuar normalmente
+            // Não é SQLite ou não há sequências
+        }
+        
+        // Reabilitar foreign keys
+        try {
+            DB::statement('PRAGMA foreign_keys = ON;');
+        } catch (\Exception $e) {
+            try {
+                DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+            } catch (\Exception $e2) {
+                // Continua normalmente
+            }
         }
 
         // Criar Líderes
@@ -348,7 +367,7 @@ class ExemploSeeder extends Seeder
             'data_inicio' => Carbon::now()->subDays(10),
             'data_fim' => Carbon::now()->addDays(20),
             'criador_id' => $lider1->id,
-            'tipo_campanha' => 'material',
+            'tipo_campanha' => 'doacao', // SQLite ainda usa valores antigos
             'status' => 'ativa',
             'meta_arrecadacao' => 50.00,
         ]);
@@ -359,7 +378,7 @@ class ExemploSeeder extends Seeder
             'data_inicio' => Carbon::now()->subDays(30),
             'data_fim' => Carbon::now()->subDays(5),
             'criador_id' => $lider1->id,
-            'tipo_campanha' => 'financeiro',
+            'tipo_campanha' => 'financeira', // SQLite ainda usa valores antigos
             'status' => 'inativa',
             'meta_arrecadacao' => 200.00,
         ]);
@@ -370,7 +389,7 @@ class ExemploSeeder extends Seeder
             'data_inicio' => Carbon::now()->subDays(5),
             'data_fim' => Carbon::now()->addDays(25),
             'criador_id' => $lider2->id,
-            'tipo_campanha' => 'material',
+            'tipo_campanha' => 'doacao', // SQLite ainda usa valores antigos
             'status' => 'ativa',
             'meta_arrecadacao' => 100.00,
         ]);
