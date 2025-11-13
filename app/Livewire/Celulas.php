@@ -257,7 +257,11 @@ class Celulas extends Component
             ->pluck('usuario_id');
 
         if ($membrosIds->isEmpty()) {
-            session()->flash('error', 'Não há membros ativos nesta célula.');
+            // Permitir abrir o modal mesmo sem membros, mas mostrar mensagem
+            $this->listaPresencasSemanais = [];
+            $this->nomesMembrosPresenca = [];
+            $this->mostrarModalPresencaSemanal = true;
+            session()->flash('warning', 'Esta célula ainda não possui membros ativos. Adicione membros antes de registrar presenças.');
             return;
         }
 

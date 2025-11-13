@@ -12,6 +12,12 @@
         </div>
     @endif
 
+    @if (session()->has('warning'))
+        <div class="bg-yellow-100 border border-yellow-400 text-yellow-700 px-4 py-3 rounded-lg mb-6">
+            {{ session('warning') }}
+        </div>
+    @endif
+
     <!-- Formulário de Nova Célula (apenas para líderes) -->
     @if(auth()->user()->isLider())
     <div class="bg-white rounded-2xl card-shadow-lg border border-gray-200 p-8 mb-8 hover:shadow-xl transition-all duration-300">

@@ -1,4 +1,4 @@
-<section class="w-full">
+<section class="w-full" style="color: #111827 !important;">
     @include('partials.settings-heading')
 
     <x-settings.layout :heading="__('Update password')" :subheading="__('Ensure your account is using a long, random password to stay secure')">
@@ -9,6 +9,7 @@
                 type="password"
                 required
                 autocomplete="current-password"
+                style="color: #111827 !important;"
             />
             <flux:input
                 wire:model="password"
@@ -16,6 +17,7 @@
                 type="password"
                 required
                 autocomplete="new-password"
+                style="color: #111827 !important;"
             />
             <flux:input
                 wire:model="password_confirmation"
@@ -23,6 +25,7 @@
                 type="password"
                 required
                 autocomplete="new-password"
+                style="color: #111827 !important;"
             />
 
             <div class="flex items-center gap-4">

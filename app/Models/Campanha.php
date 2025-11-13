@@ -23,6 +23,26 @@ class Campanha extends Model
         'meta_arrecadacao' => 'decimal:2',
     ];
 
+    /**
+     * Verifica se a campanha está ativa (baseado na data)
+     * Status dinâmico: se a data de término já passou, retorna false
+     */
+    public function isAtiva(): bool
+    {
+        if (!$this->data_fim) {
+            return false;
+        }
+        return $this->data_fim->isFuture();
+    }
+
+    /**
+     * Retorna o status atual da campanha (dinâmico baseado na data)
+     */
+    public function getStatusAtualAttribute(): string
+    {
+        return $this->isAtiva() ? 'ativa' : 'inativa';
+    }
+
     public function criador()
     {
         return $this->belongsTo(User::class, 'criador_id');
