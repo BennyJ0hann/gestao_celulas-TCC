@@ -45,6 +45,7 @@ class Conteudos extends Component
                 $liderId = $celula->id_usuario;
                 
                 // Buscar conteúdos associados à célula OU criados pelo líder da célula
+                // Isso garante que membros vejam todos os conteúdos do líder, mesmo que não tenham celula_id definido
                 $conteudos = Conteudo::where(function($query) use ($celulaId, $liderId) {
                     $query->where('celula_id', $celulaId)
                         ->orWhere('autor_id', $liderId);

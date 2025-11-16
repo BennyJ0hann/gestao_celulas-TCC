@@ -23,7 +23,7 @@
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-3" style="color: #374151 !important;">Filtrar por Célula</label>
-                <select wire:model="filtroCelulaId" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" style="color: #111827 !important; background-color: white !important;">
+                <select wire:model.live="filtroCelulaId" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" style="color: #111827 !important; background-color: white !important;">
                     <option value="">Todas as Células</option>
                     @foreach($celulas as $celula)
                         <option value="{{ $celula->id }}">{{ $celula->nome }}</option>
@@ -32,11 +32,11 @@
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-3" style="color: #374151 !important;">Data Início</label>
-                <input type="date" wire:model="filtroDataInicio" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" style="color: #111827 !important; background-color: white !important;">
+                <input type="date" wire:model.live="filtroDataInicio" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" style="color: #111827 !important; background-color: white !important;">
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-3" style="color: #374151 !important;">Data Fim</label>
-                <input type="date" wire:model="filtroDataFim" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" style="color: #111827 !important; background-color: white !important;">
+                <input type="date" wire:model.live="filtroDataFim" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" style="color: #111827 !important; background-color: white !important;">
             </div>
         </div>
     </div>

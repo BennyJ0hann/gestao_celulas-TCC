@@ -19,6 +19,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Configurar locale para português
+        app()->setLocale('pt_BR');
     }
 }

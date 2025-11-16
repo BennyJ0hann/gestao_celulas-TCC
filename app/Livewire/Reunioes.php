@@ -30,6 +30,21 @@ class Reunioes extends Component
     public $filtroDataInicio = '';
     public $filtroDataFim = '';
 
+    public function updatedFiltroCelulaId()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedFiltroDataInicio()
+    {
+        $this->resetPage();
+    }
+
+    public function updatedFiltroDataFim()
+    {
+        $this->resetPage();
+    }
+
     protected $rules = [
         'celula_id' => 'required|exists:celulas,id',
         'data_reuniao' => 'required|date',
@@ -47,7 +62,7 @@ class Reunioes extends Component
                 ->whereHas('celula', function($q) use ($user) {
                     $q->where('id_usuario', $user->id);
                 })
-                ->when($this->filtroCelulaId, fn($q) => $q->where('celula_id', $this->filtroCelulaId))
+                ->when($this->filtroCelulaId && $this->filtroCelulaId !== '', fn($q) => $q->where('celula_id', $this->filtroCelulaId))
                 ->when($this->filtroDataInicio, fn($q) => $q->whereDate('data_reuniao', '>=', $this->filtroDataInicio))
                 ->when($this->filtroDataFim, fn($q) => $q->whereDate('data_reuniao', '<=', $this->filtroDataFim))
                 ->orderByDesc('data_reuniao');
