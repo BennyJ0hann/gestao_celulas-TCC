@@ -35,6 +35,27 @@ class RelatoriosPresenca extends Component
         $this->dataFim = now()->format('Y-m-d');
     }
 
+    public function updatedCelulaSelecionada()
+    {
+        // Método para garantir que o componente reaja quando a célula mudar
+        // O Livewire já atualiza automaticamente com wire:model.live
+    }
+
+    public function updatedDataInicio()
+    {
+        // Método para garantir que o componente reaja quando a data mudar
+    }
+
+    public function updatedDataFim()
+    {
+        // Método para garantir que o componente reaja quando a data mudar
+    }
+
+    public function updatedTipoRelatorio()
+    {
+        // Método para garantir que o componente reaja quando o tipo mudar
+    }
+
     public function render()
     {
         $user = Auth::user();
@@ -49,7 +70,8 @@ class RelatoriosPresenca extends Component
         $celulasIds = $celulas->pluck('id');
 
         // Aplicar filtro de célula se selecionada
-        $celulasFiltradas = $this->celulaSelecionada 
+        // Se celulaSelecionada estiver vazio ou for "Todas as Células", mostrar todas
+        $celulasFiltradas = ($this->celulaSelecionada && $this->celulaSelecionada !== '') 
             ? collect([$this->celulaSelecionada])
             : $celulasIds;
 

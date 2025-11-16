@@ -39,12 +39,20 @@ class Avisos extends Component
                 ->paginate(10);
         } else {
             // Membro vê avisos da sua célula
-            $celulaId = $user ? $user->minhaCelula()?->id : null;
-            if ($celulaId) {
-                $avisos = Aviso::where('destinatario_id', $celulaId)
-                    ->with(['autor', 'destinatario'])
-                    ->orderBy('data_envio', 'desc')
-                    ->paginate(10);
+            $celula = $user ? $user->minhaCelula() : null;
+            if ($celula) {
+                $celulaId = $celula->id;
+                // Buscar avisos da célula do membro OU criados pelo líder da célula
+                $liderId = $celula->id_usuario;
+                $avisos = Aviso::where(function($query) use ($celulaId, $liderId) {
+                    $query->where('destinatario_id', $celulaId)
+                        ->orWhere(function($q) use ($liderId) {
+                            $q->where('usuario_id', $liderId);
+                        });
+                })
+                ->with(['autor', 'destinatario'])
+                ->orderBy('data_envio', 'desc')
+                ->paginate(10);
             } else {
                 // Retorna um paginator vazio para membros sem célula
                 $avisos = Aviso::whereRaw('1 = 0')->paginate(10);
