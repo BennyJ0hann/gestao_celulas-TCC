@@ -256,7 +256,9 @@
                 <div class="p-4 border-t border-blue-400/30">
                     <div class="flex items-center space-x-3">
                         <div class="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center shadow-lg">
-                            <span class="text-white font-bold text-sm">{{ auth()->user()->initials() }}</span>
+                            <svg class="w-7 h-7 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                            </svg>
                         </div>
                         <div>
                             <div class="text-sm font-semibold text-white">{{ auth()->user()->name }}</div>
@@ -294,7 +296,9 @@
                             <flux:dropdown position="bottom" align="end">
                                 <button class="flex items-center space-x-2 text-gray-700 hover:text-gray-900 transition-colors">
                                     <div class="w-10 h-10 bg-gradient-to-r from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg">
-                                        <span class="text-sm font-bold text-white">{{ auth()->user()->initials() }}</span>
+                                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                                        </svg>
                                     </div>
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>

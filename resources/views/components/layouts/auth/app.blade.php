@@ -97,8 +97,8 @@
                         <!-- Header do Card -->
                         <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-8 py-6">
                             <div class="text-center">
-                                <h2 class="text-2xl font-bold text-gray-900 mb-2">{{ $title ?? 'Acesso ao Sistema' }}</h2>
-                                <p class="text-gray-700">Entre com suas credenciais para continuar</p>
+                                <h2 class="text-2xl font-bold mb-2" style="color: white !important;">{{ $title ?? 'Acesso ao Sistema' }}</h2>
+                                <p style="color: white !important;">Entre com suas credenciais para continuar</p>
                             </div>
                         </div>
                         

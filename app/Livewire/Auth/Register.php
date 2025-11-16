@@ -43,4 +43,9 @@ class Register extends Component
 
         $this->redirect(route('dashboard', absolute: false), navigate: true);
     }
+
+    public function render()
+    {
+        return view('livewire.auth.register', ['title' => 'Criar Conta']);
+    }
 }

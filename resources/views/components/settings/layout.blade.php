@@ -1,9 +1,9 @@
 <div class="flex items-start max-md:flex-col">
     <div class="me-10 w-full pb-4 md:w-[220px]">
         <flux:navlist>
-            <flux:navlist.item :href="route('settings.profile')" wire:navigate style="color: #374151 !important;">{{ __('Profile') }}</flux:navlist.item>
-            <flux:navlist.item :href="route('settings.password')" wire:navigate style="color: #374151 !important;">{{ __('Password') }}</flux:navlist.item>
-            <flux:navlist.item :href="route('settings.appearance')" wire:navigate style="color: #374151 !important;">{{ __('Appearance') }}</flux:navlist.item>
+            <flux:navlist.item :href="route('settings.profile')" wire:navigate style="color: #374151 !important;">Perfil</flux:navlist.item>
+            <flux:navlist.item :href="route('settings.password')" wire:navigate style="color: #374151 !important;">Senha</flux:navlist.item>
+            <flux:navlist.item :href="route('settings.appearance')" wire:navigate style="color: #374151 !important;">Aparência</flux:navlist.item>
         </flux:navlist>
     </div>
 

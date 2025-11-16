@@ -88,6 +88,8 @@
             <div id="chartContainer" style="min-height: 400px; position: relative; width: 100%; padding: 20px;">
                 <canvas id="presencaChart"></canvas>
             </div>
+            <!-- Dados do gráfico para JavaScript - sem wire:ignore para atualizar quando filtros mudarem -->
+            <div id="dadosGraficoJson" style="display: none;">@json($dadosGrafico ?? [])</div>
         </div>
 
         <!-- Relatório por Membro -->
@@ -151,6 +153,19 @@
 <script>
 let chartInstance = null;
 
+function obterDadosGrafico() {
+    const dadosElement = document.getElementById('dadosGraficoJson');
+    if (!dadosElement) {
+        return null;
+    }
+    try {
+        return JSON.parse(dadosElement.textContent || '{}');
+    } catch (e) {
+        console.error('Erro ao parsear dados do gráfico:', e);
+        return null;
+    }
+}
+
 function criarGrafico() {
     console.log('Tentando criar gráfico...');
     const container = document.getElementById('chartContainer');
@@ -187,11 +202,12 @@ function criarGrafico() {
         chartInstance = null;
     }
 
-    const dados = @json($dadosGrafico ?? []);
+    // Obter dados atualizados do elemento
+    const dadosGrafico = obterDadosGrafico();
     
-    console.log('Dados do gráfico recebidos:', dados);
+    console.log('Dados do gráfico recebidos:', dadosGrafico);
     
-    if (!dados || !dados.labels || dados.labels.length === 0) {
+    if (!dadosGrafico || !dadosGrafico.labels || dadosGrafico.labels.length === 0) {
         container.innerHTML = '<p class="text-center text-gray-500 py-8" style="color: #6b7280 !important;">Nenhum dado disponível para o período selecionado.</p>';
         return;
     }
@@ -200,11 +216,11 @@ function criarGrafico() {
         chartInstance = new Chart(canvas, {
             type: 'line',
             data: {
-                labels: dados.labels,
+                labels: dadosGrafico.labels,
                 datasets: [
                     {
                         label: 'Presenças',
-                        data: dados.presencas,
+                        data: dadosGrafico.presencas,
                         borderColor: 'rgb(37, 99, 235)',
                         backgroundColor: 'rgba(37, 99, 235, 0.1)',
                         tension: 0.4,
@@ -214,7 +230,7 @@ function criarGrafico() {
                     },
                     {
                         label: 'Total de Membros',
-                        data: dados.totalMembros,
+                        data: dadosGrafico.totalMembros,
                         borderColor: 'rgb(156, 163, 175)',
                         backgroundColor: 'rgba(156, 163, 175, 0.1)',
                         tension: 0.4,
@@ -322,32 +338,89 @@ if (document.readyState === 'complete' || document.readyState === 'interactive')
     setTimeout(inicializarGrafico, 1000);
 }
 
+// Observer para detectar mudanças no elemento de dados
+let observerDados = null;
+
+function iniciarObserverDados() {
+    const dadosElement = document.getElementById('dadosGraficoJson');
+    if (!dadosElement) {
+        setTimeout(iniciarObserverDados, 100);
+        return;
+    }
+
+    // Criar observer para detectar mudanças no conteúdo do elemento
+    observerDados = new MutationObserver(function(mutations) {
+        mutations.forEach(function(mutation) {
+            if (mutation.type === 'childList' || mutation.type === 'characterData') {
+                console.log('Dados do gráfico atualizados - recriando gráfico');
+                setTimeout(() => {
+                    criarGrafico();
+                }, 100);
+            }
+        });
+    });
+
+    observerDados.observe(dadosElement, {
+        childList: true,
+        characterData: true,
+        subtree: true
+    });
+}
+
 // Recarregar gráfico quando Livewire atualizar
 document.addEventListener('livewire:init', function() {
     console.log('Livewire inicializado');
     
+    // Iniciar observer de dados
+    iniciarObserverDados();
+    
+    // Hook para quando o componente é atualizado
     Livewire.hook('morph.updated', ({ el, component }) => {
-        console.log('Livewire morph.updated');
+        console.log('Livewire morph.updated - atualizando gráfico');
         setTimeout(() => {
             criarGrafico();
-        }, 500);
+        }, 200);
     });
     
+    // Hook para quando uma mensagem é processada
     Livewire.hook('message.processed', (message, component) => {
-        console.log('Livewire message.processed');
+        console.log('Livewire message.processed - atualizando gráfico');
         setTimeout(() => {
             criarGrafico();
-        }, 500);
+        }, 200);
+    });
+    
+    // Hook para quando o componente é atualizado (versão mais recente)
+    Livewire.hook('component.updated', ({ component }) => {
+        console.log('Livewire component.updated - atualizando gráfico');
+        setTimeout(() => {
+            criarGrafico();
+        }, 200);
     });
 });
 
 // Escutar atualizações do Livewire (versão antiga)
 document.addEventListener('livewire:update', function() {
-    console.log('Livewire update');
+    console.log('Livewire update - atualizando gráfico');
     setTimeout(() => {
         criarGrafico();
-    }, 500);
+    }, 200);
 });
+
+// Escutar quando propriedades são atualizadas
+document.addEventListener('livewire:updated', function() {
+    console.log('Livewire updated - atualizando gráfico');
+    setTimeout(() => {
+        criarGrafico();
+    }, 200);
+});
+
+// Iniciar observer quando DOM estiver pronto
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', iniciarObserverDados);
+} else {
+    iniciarObserverDados();
+}
 
 // Função para exportar CSV - garantir que está no escopo global
 if (typeof window.exportarCSV === 'undefined') {
