@@ -66,10 +66,21 @@ class Dashboard extends Component
         ->limit(2)
         ->get();
         
-        // Próxima reunião
+        // Próxima reunião (ordenar por data e hora)
         $proximaReuniao = Reuniao::whereIn('celula_id', $celulasIds)
-            ->where('data_reuniao', '>=', now())
+            ->where(function($query) {
+                $query->where('data_reuniao', '>', now()->format('Y-m-d'))
+                    ->orWhere(function($q) {
+                        $q->where('data_reuniao', '=', now()->format('Y-m-d'))
+                          ->where(function($q2) {
+                              $q2->whereNull('hora_reuniao')
+                                 ->orWhere('hora_reuniao', '>=', now()->format('H:i:s'));
+                          });
+                    });
+            })
+            ->with('celula')
             ->orderBy('data_reuniao', 'asc')
+            ->orderBy('hora_reuniao', 'asc')
             ->first();
         
         // Estatísticas de presença
@@ -137,11 +148,22 @@ class Dashboard extends Component
             ->get();
         }
         
-        // Próxima reunião da célula
+        // Próxima reunião da célula (ordenar por data e hora)
         $proximaReuniao = $celula ? 
             Reuniao::where('celula_id', $celula->id)
-                ->where('data_reuniao', '>=', now())
+                ->where(function($query) {
+                    $query->where('data_reuniao', '>', now()->format('Y-m-d'))
+                        ->orWhere(function($q) {
+                            $q->where('data_reuniao', '=', now()->format('Y-m-d'))
+                              ->where(function($q2) {
+                                  $q2->whereNull('hora_reuniao')
+                                     ->orWhere('hora_reuniao', '>=', now()->format('H:i:s'));
+                              });
+                        });
+                })
+                ->with('celula')
                 ->orderBy('data_reuniao', 'asc')
+                ->orderBy('hora_reuniao', 'asc')
                 ->first() : 
             null;
         

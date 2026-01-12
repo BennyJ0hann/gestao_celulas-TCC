@@ -65,6 +65,10 @@
                     <label class="block text-sm font-semibold text-gray-700 mb-3" style="color: #374151 !important;">Data da Reunião</label>
                     <input type="date" wire:model="data_reuniao" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" style="color: #111827 !important; background-color: white !important;">
                 </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-3" style="color: #374151 !important;">Hora da Reunião</label>
+                    <input type="time" wire:model="hora_reuniao" class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200" style="color: #111827 !important; background-color: white !important;">
+                </div>
             </div>
             <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-3" style="color: #374151 !important;">Tema</label>
@@ -117,9 +121,16 @@
                                 </div>
                             </td>
                             <td class="px-8 py-6 whitespace-nowrap">
-                                <span class="text-sm font-medium text-gray-700 bg-gray-100 px-3 py-1 rounded-full" style="color: #1f2937 !important; background-color: #e5e7eb !important;">
-                                    {{ \Carbon\Carbon::parse($reuniao->data_reuniao)->format('d/m/Y') }}
-                                </span>
+                                <div class="flex flex-col">
+                                    <span class="text-sm font-medium text-gray-700 bg-gray-100 px-3 py-1 rounded-full mb-1" style="color: #1f2937 !important; background-color: #e5e7eb !important;">
+                                        {{ \Carbon\Carbon::parse($reuniao->data_reuniao)->format('d/m/Y') }}
+                                    </span>
+                                    @if($reuniao->hora_reuniao)
+                                        <span class="text-xs font-semibold text-blue-600 bg-blue-100 px-2 py-1 rounded-full" style="color: #2563eb !important; background-color: #dbeafe !important;">
+                                            {{ \Carbon\Carbon::parse($reuniao->hora_reuniao)->format('H:i') }}
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="px-8 py-6 whitespace-nowrap">
                                 <span class="text-sm font-semibold text-gray-900" style="color: #111827 !important;">{{ $reuniao->tema }}</span>

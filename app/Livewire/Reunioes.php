@@ -16,7 +16,7 @@ class Reunioes extends Component
 {
     use WithPagination;
 
-    public $celula_id, $data_reuniao, $tema, $anotacoes, $reuniao_id;
+    public $celula_id, $data_reuniao, $hora_reuniao, $tema, $anotacoes, $reuniao_id;
     public $isEditing = false;
     
     // Propriedades para modal de presenças
@@ -48,6 +48,7 @@ class Reunioes extends Component
     protected $rules = [
         'celula_id' => 'required|exists:celulas,id',
         'data_reuniao' => 'required|date',
+        'hora_reuniao' => 'nullable|date_format:H:i',
         'tema' => 'required|string|max:255',
         'anotacoes' => 'nullable|string',
     ];
@@ -111,11 +112,12 @@ class Reunioes extends Component
         Reuniao::create([
             'celula_id' => $this->celula_id,
             'data_reuniao' => $this->data_reuniao,
+            'hora_reuniao' => $this->hora_reuniao,
             'tema' => $this->tema,
             'anotacoes' => $this->anotacoes,
         ]);
 
-        $this->reset(['celula_id','data_reuniao','tema','anotacoes']);
+        $this->reset(['celula_id','data_reuniao','hora_reuniao','tema','anotacoes']);
         session()->flash('message', 'Reunião criada com sucesso!');
     }
 
@@ -132,6 +134,7 @@ class Reunioes extends Component
         $this->reuniao_id = $reuniao->id;
         $this->celula_id = $reuniao->celula_id;
         $this->data_reuniao = $reuniao->data_reuniao;
+        $this->hora_reuniao = $reuniao->hora_reuniao;
         $this->tema = $reuniao->tema;
         $this->anotacoes = $reuniao->anotacoes;
         $this->isEditing = true;
@@ -152,11 +155,12 @@ class Reunioes extends Component
         $reuniao->update([
             'celula_id' => $this->celula_id,
             'data_reuniao' => $this->data_reuniao,
+            'hora_reuniao' => $this->hora_reuniao,
             'tema' => $this->tema,
             'anotacoes' => $this->anotacoes,
         ]);
 
-        $this->reset(['celula_id','data_reuniao','tema','anotacoes','isEditing','reuniao_id']);
+        $this->reset(['celula_id','data_reuniao','hora_reuniao','tema','anotacoes','isEditing','reuniao_id']);
         session()->flash('message', 'Reunião atualizada com sucesso!');
     }
 
