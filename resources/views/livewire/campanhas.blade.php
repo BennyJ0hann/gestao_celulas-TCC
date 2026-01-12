@@ -33,7 +33,7 @@
     @endif
 
     <!-- Formulário de Criação/Edição -->
-    @if($showForm)
+    @if($showForm && !$campanha_id && ($isLider || $isEditing))
         <div class="bg-white rounded-lg shadow-md p-6">
             <h3 class="text-lg font-semibold mb-4" style="color: #111827 !important;">{{ $isEditing ? 'Editar Campanha' : 'Nova Campanha' }}</h3>
             

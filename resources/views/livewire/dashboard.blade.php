@@ -31,14 +31,16 @@
                     <div class="w-2 h-2 bg-blue-600 rounded-full"></div>
                     <p style="color: #374151 !important;">Próximo encontro: <span class="font-bold text-gray-900" style="color: #111827 !important;">{{ \Carbon\Carbon::parse($proximaReuniao->data_reuniao)->format('d/m/Y') }}</span></p>
                 </div>
-                <div class="flex items-center space-x-3">
-                    <div class="w-2 h-2 bg-blue-600 rounded-full"></div>
-                    <p style="color: #374151 !important;">Horário: <span class="font-bold text-gray-900" style="color: #111827 !important;">{{ \Carbon\Carbon::parse($proximaReuniao->data_reuniao)->format('H:i') }}</span></p>
-                </div>
-                @if($proximaReuniao->local)
+                @if($proximaReuniao->hora_reuniao)
                     <div class="flex items-center space-x-3">
                         <div class="w-2 h-2 bg-blue-600 rounded-full"></div>
-                        <p style="color: #374151 !important;">Local: <span class="font-bold text-gray-900" style="color: #111827 !important;">{{ $proximaReuniao->local }}</span></p>
+                        <p style="color: #374151 !important;">Horário: <span class="font-bold text-gray-900" style="color: #111827 !important;">{{ \Carbon\Carbon::parse($proximaReuniao->hora_reuniao)->format('H:i') }}</span></p>
+                    </div>
+                @endif
+                @if($proximaReuniao->celula && $proximaReuniao->celula->localizacao)
+                    <div class="flex items-center space-x-3">
+                        <div class="w-2 h-2 bg-blue-600 rounded-full"></div>
+                        <p style="color: #374151 !important;">Local: <span class="font-bold text-gray-900" style="color: #111827 !important;">{{ $proximaReuniao->celula->localizacao }}</span></p>
                     </div>
                 @endif
             @endif

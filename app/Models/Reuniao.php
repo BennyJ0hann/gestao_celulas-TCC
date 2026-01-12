@@ -14,6 +14,7 @@ class Reuniao extends Model
     protected $fillable = [
         'celula_id',
         'data_reuniao',
+        'hora_reuniao',
         'tema',
         'anotacoes'
     ];
